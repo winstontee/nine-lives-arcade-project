@@ -51,9 +51,9 @@ h1{font:400 30px/1.15 var(--loud)}
 .top nav a:hover{background:#3b2f4a}
 @media(max-width:900px){
   .top .in{padding-block:12px 4px}
-  .top nav{flex:0 0 calc(100% + var(--gl) + var(--gr));margin-inline:calc(var(--gl)*-1) calc(var(--gr)*-1);padding-inline:calc(var(--gl) - 12px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .top nav{flex:0 0 calc(100% + var(--gl) + var(--gr));margin-inline:calc(var(--gl)*-1) calc(var(--gr)*-1);padding-inline:calc(var(--gl) - 8px);flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
   .top nav::-webkit-scrollbar{display:none}
-  .top nav a{outline-offset:-4px;flex:none}
+  .top nav a{outline-offset:-4px;flex:none;padding:0 8px;font-size:15px}
 }
 
 .game{position:relative;background:var(--bg);color:var(--fg)}
@@ -146,7 +146,7 @@ noscript a{display:block;padding:12px 0;font-size:20px;color:var(--yellow)}
 <main id="games">
 <noscript><div class="band top"><div class="in">
 <p>This page needs JavaScript to show its pictures, and so do the games. Here are the links:</p>
-<a href="own-the-school/">Own the School</a><a href="nine-lives/">Nine Lives</a><a href="capy/">Everyone Sits on Capy (test build)</a>
+<a href="own-the-school/">Own the School</a><a href="nine-lives/">Nine Lives</a><a href="two-left-feet/">Two Left Feet (test build)</a><a href="capy/">Everyone Sits on Capy (test build)</a>
 </div></div></noscript>
 </main>
 <footer class="band"><div class="in">
@@ -168,6 +168,7 @@ const LOOK = {
       { img: 'shared/img/school-hall.webp', alt: 'Two floors of school hallway. The vice principal searches the lower one while two students hide.', text: 'Get two people past the vice principal, who can only watch one floor at a time.' }
     ]
   },
+  'two-left-feet': { alt: 'A ruffled ostrich in one coral spotted sock and one teal striped sock struts over coral and teal tiles while three meerkats watch.' },
   capy: { alt: 'A duck, a monkey, a sloth, a turtle and a bear stacked on the back of a capybara in a steaming hot spring.' },
   'nine-lives': {
     bg: '#121830', fg: '#f6efe4', soft: '#b4bde0', trim: '#3a467c', edge: '#0a0e1f', btn: '#ff9b3d', btnfg: '#15131a', focus: '#c9e35a', face: '"Bagel Fat One",var(--loud)',
@@ -197,7 +198,7 @@ function topScore(board, node) {
   if (io) { watch.set(node, load); io.observe(node); } else load();
   return node;
 }
-const facts = g => { const many = (g.boards || []).length > 1; return el('p', 'facts', g.minutes ? el('span', '', `About ${g.minutes} min${many ? ' each' : ''}`) : null, (g.boards || []).length === 1 ? topScore(g.boards[0], el('span')) : null); };
+const facts = g => { const many = !!g.wins; return el('p', 'facts', g.minutes ? el('span', '', `About ${g.minutes} min${many ? ' each' : ''}`) : null, (g.boards || []).length === 1 ? topScore(g.boards[0], el('span')) : null); };
 const words = g => [g.status === 'test' ? el('span', 'test', 'Test build') : null, el('h2', '', g.title), el('p', 'blurb', g.blurb), g.status === 'test' ? el('p', 'blurb', 'Still being made, so expect rough edges.') : null, facts(g)];
 
 addEventListener('load', () => document.body.style.setProperty('--top', document.querySelector('.top').offsetHeight + 'px'));
@@ -205,7 +206,7 @@ const main = document.getElementById('games'), list = window.GAMES || [];
 if (window.SITE) { document.getElementById('name').textContent = SITE.name; document.getElementById('line').textContent = SITE.line; document.title = SITE.name + ': free browser games'; }
 let shelf = null;
 list.forEach((entry, n) => {
-  const jump = el('a', '', entry.title); jump.href = '#' + entry.id; document.getElementById('jump').append(jump);
+  const jump = el('a', '', entry.short || entry.title); jump.href = '#' + entry.id; document.getElementById('jump').append(jump);
 
   const g = { art: `shared/img/${entry.id}.webp`, ...PLAIN, ...LOOK[entry.id], ...entry }, sec = el('section', 'game');
   sec.id = g.id;

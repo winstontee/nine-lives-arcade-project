@@ -8,6 +8,7 @@ Live at https://nine-lives-arcade.netlify.app
 | Front page | `/` |
 | Own the School | `/own-the-school/` |
 | Nine Lives (five cat games) | `/nine-lives/#knock`, `#laser`, `#box`, `#sun`, `#river` |
+| Two Left Feet (test build) | `/two-left-feet/` |
 | Everyone Sits on Capy (test build) | `/capy/` |
 | What we store and why | `/privacy/` |
 
@@ -47,7 +48,7 @@ That gives the game a header link and a compact tile. Neighbouring tiles share a
 
 **A window per board**, like Nine Lives, needs `wins` in the same place, plus a picture for each board named `<id>-<board>.webp`.
 
-Link previews don't run scripts, so the site's address is written out in the `og:` lines of `site/index.html`, `site/own-the-school/index.html` and `site/capy/index.html`. If the address changes, search for `nine-lives-arcade.netlify.app` and update them.
+Link previews don't run scripts, so the site's address is written out in the `og:` lines of `site/index.html`, `site/own-the-school/index.html`, `site/two-left-feet/index.html` and `site/capy/index.html`. If the address changes, search for `nine-lives-arcade.netlify.app` and update them.
 
 ## Deploying
 

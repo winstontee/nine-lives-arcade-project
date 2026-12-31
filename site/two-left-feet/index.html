@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Two Left Feet</title>
+<meta name="description" content="One ostrich, two players, one leg each. Walk it across the savannah to a dance contest without falling on its face. A free browser game for two friends on one screen.">
+<meta name="theme-color" content="#c79ac0">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Two Left Feet">
+<meta property="og:description" content="One ostrich, two players, one leg each. It is late for a dance contest. Free, in your browser.">
+<meta property="og:url" content="https://nine-lives-arcade.netlify.app/two-left-feet/">
+<meta property="og:image" content="https://nine-lives-arcade.netlify.app/two-left-feet/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A ruffled ostrich in one coral shoe and one teal shoe strutting across a hot orange savannah.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f9bd3f'/%3E%3Cg stroke='%232b1335' stroke-width='3.5' stroke-linejoin='round'%3E%3Cpath d='M20 4h11l-1 16c4 4 13 5 16 8s2 6-1 6H16c-1-9 3-18 4-30z' fill='%23ee4a3b'/%3E%3Cpath d='M30 32h11l-1 14c4 4 13 5 16 8s2 6-1 6H26c-1-9 3-16 4-28z' fill='%230a8587'/%3E%3C/g%3E%3Cg fill='%23fdeecb'%3E%3Ccircle cx='25' cy='11' r='2'/%3E%3Ccircle cx='24' cy='19' r='2'/%3E%3Ccircle cx='23' cy='27' r='2'/%3E%3Cpath d='M32 38h8v2.5h-8zM31.5 44h8v2.5h-8zM31 50h8v2.5h-8z'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="shrikhand.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: Shrikhand; src: url(shrikhand.woff2) format("woff2"); font-display: swap; }
+  @font-face { font-family: Gabarito; src: url(gabarito-600.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+  :root { --paper: #fdeecb; --plum: #2b1335; --plum2: #4a2358; --gold: #ffc94d; --coral: #f0503f; --coral2: #b93330; --teal: #259490; --teal2: #14625f; --shade: rgba(43, 19, 53, .38); --display: Shrikhand, Georgia, serif; --body: Gabarito, "Trebuchet MS", sans-serif;
+    --dots: radial-gradient(circle, var(--paper) 0 27%, transparent 30%) 50% 50%/22px 22px; --stripes: repeating-linear-gradient(115deg, transparent 0 12px, var(--paper) 12px 19px);
+    --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); }
+  [hidden] { display: none !important; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #e9a98f linear-gradient(#b48cbd, #ee9f92 34%, #fcc67e 62%, #8a4a3c 63%, #4a2440) fixed; color: var(--plum); font: 600 16px/1.4 var(--body); -webkit-text-size-adjust: 100%; }
+  body { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  #stage:focus { outline: none; }
+  body.keys #stage:focus-visible { outline: 4px solid var(--paper); outline-offset: -4px; }
+  button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; font: inherit; color: inherit; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--plum); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); }
+
+  /* while walking */
+  #hud { position: fixed; z-index: 2; top: calc(8px + var(--st)); left: calc(14px + var(--sl)); right: calc(14px + var(--sr)); pointer-events: none; }
+  #score { font: 400 42px/1 var(--display); display: inline-block; color: var(--paper); -webkit-text-stroke: 7px var(--plum); paint-order: stroke fill; filter: drop-shadow(0 3px 0 var(--plum)); }
+  #row { display: flex; align-items: center; gap: 14px; margin-top: 4px; }
+  #lives { display: flex; gap: 2px; } #lives svg { width: 20px; height: 28px; transition: transform .6s cubic-bezier(.4, -.3, .8, .7), opacity .6s; } #lives .gone { transform: translate(-6px, 40px) rotate(-120deg); opacity: 0; }
+  #strut { display: flex; gap: 3px; align-items: flex-end; } #strut svg { width: 19px; height: 25px; fill: var(--plum); stroke: var(--plum); stroke-width: 2.4; stroke-linejoin: round; opacity: .32; overflow: visible; } #strut .on { fill: var(--gold); opacity: 1; paint-order: stroke; stroke-width: 5; } #strut.hop .on { animation: hop .24s ease-out; }
+  @keyframes hop { 40% { transform: translateY(-7px) rotate(-8deg); } }
+  #way { position: absolute; top: 17px; left: 50%; width: min(36vw, 420px); height: 10px; margin-left: calc(min(36vw, 420px) / -2); background: var(--paper); border: 3px solid var(--plum); border-radius: 6px; }
+  #way::after { content: ""; position: absolute; right: -11px; top: -8px; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--plum); background: conic-gradient(#fdeecb 0 25%, #8893ea 0 50%, #fdeecb 0 75%, #8893ea 0); }
+  #me { position: absolute; top: -9px; left: 0; width: 22px; height: 22px; margin-left: -11px; border-radius: 50% 50% 50% 12%; background: var(--coral); border: 3px solid var(--plum); }
+  @media (orientation: portrait) and (max-width: 560px) { #way { top: 64px; left: auto; right: 12px; margin: 0; width: 42vw; } #hud #row { margin-top: 8px; } }
+  #tools { position: fixed; z-index: 4; top: calc(8px + var(--st)); right: calc(10px + var(--sr)); display: flex; gap: 8px; }
+  .round { width: 46px; height: 46px; padding: 0; border-radius: 50%; border: 0; background: var(--paper); box-shadow: 0 4px 0 #c9a57f, 0 8px 14px var(--shade); cursor: pointer; display: grid; place-items: center; }
+  .round:active { transform: translateY(3px); box-shadow: 0 1px 0 #c9a57f; } .round svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* the two pads. The whole left or right half of the screen counts, these show where */
+  .pad { position: fixed; z-index: 2; pointer-events: none; bottom: calc(30px + var(--sb)); width: min(37vw, 210px); height: min(17vh, 150px); border: 9px solid var(--paper); border-radius: 26px; display: grid; place-items: center; box-shadow: 0 10px 0 var(--lip), 0 20px 26px var(--shade); transition: transform .06s, box-shadow .06s; }
+  #p0 { left: calc(24px + var(--sl)); background: radial-gradient(closest-side, var(--coral) 72%, transparent 74%), var(--dots), var(--coral); background-clip: padding-box; --lip: var(--coral2); } #p1 { right: calc(24px + var(--sr)); background: radial-gradient(closest-side, var(--teal) 72%, transparent 74%), var(--stripes), var(--teal); background-clip: padding-box; --lip: var(--teal2); }
+  .pad.on { transform: translateY(8px); box-shadow: 0 2px 0 var(--lip), 0 5px 10px var(--shade); filter: brightness(1.1); } .pad.both { border-color: var(--gold); box-shadow: 0 2px 0 var(--lip), 0 0 30px 14px rgba(255, 226, 140, .85); }
+  .pad canvas { width: 112px; height: 67px; } .pad kbd { display: none; }
+  body.kb .pad canvas { display: none; } body.kb .pad kbd { display: grid; place-items: center; width: 52px; height: 48px; border-radius: 10px; background: var(--paper); box-shadow: 0 5px 0 #c9a57f, 0 0 0 4px var(--plum), 0 9px 0 0 var(--plum); font: 400 25px/1 var(--display); }
+  .say { position: absolute; bottom: calc(100% + 13px); left: 50%; transform: translateX(-50%); white-space: nowrap; background: var(--paper); filter: drop-shadow(0 3px 5px var(--shade)); border-radius: 13px; padding: 5px 14px 6px; font: 400 21px/1.1 var(--display); }
+  .say::after { content: ""; position: absolute; left: 50%; bottom: -6px; width: 14px; height: 14px; margin-left: -7px; background: var(--paper); transform: rotate(45deg); }
+  .say.now, .say.now::after { background: var(--gold); } .say:empty { display: none; }
+  @media (orientation: landscape) { .pad { height: 92px; width: 190px; bottom: calc(24px + var(--sb)); border-radius: 22px; } }
+  @media (orientation: landscape) and (max-height: 560px) { .pad { height: 60px; width: 170px; bottom: calc(12px + var(--sb)); border-radius: 18px; border-width: 6px; box-shadow: 0 6px 0 var(--lip), 0 11px 14px var(--shade); } .pad canvas { width: 80px; height: 48px; } body.kb .pad kbd { height: 38px; width: 44px; font-size: 20px; } .say { font-size: 18px; } #score { font-size: 34px; } #lives svg { height: 22px; } #strut svg { height: 20px; } }
+
+  /* front page */
+  #menu { position: fixed; inset: 0; z-index: 3; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: calc(68px + var(--st)) 20px calc(16px + var(--sb)); }
+  #menu a, #menu button { pointer-events: auto; }
+  h1 { margin: 0; font: 400 min(18.2vw, 11.4vh)/.86 var(--display); text-align: center; color: var(--paper); -webkit-text-stroke: .13em var(--plum); paint-order: stroke fill; filter: drop-shadow(0 .035em 0 var(--coral)) drop-shadow(0 .035em 0 var(--coral2)) drop-shadow(0 .06em .07em var(--shade)); transform: rotate(-3deg); }
+  h1 span { display: block; } h1 span + span { padding-left: .9em; }
+  @media (orientation: portrait) and (max-height: 700px) { #menu { padding-top: calc(62px + var(--st)); } h1 { font-size: min(17.4vw, 9.6vh); } }
+  .foot { display: grid; justify-items: center; gap: 11px; width: min(100%, 360px); color: var(--paper); text-align: center; }
+  .foot p { margin: 0; font-size: 18px; line-height: 1.3; }
+  .foot p#line { background: var(--paper); color: var(--plum); border-radius: 99px; padding: 4px 16px 5px; font-size: 17px; }
+  #menu .home { position: fixed; top: calc(8px + var(--st)); left: calc(12px + var(--sl)); min-height: 46px; padding: 0 18px; border-radius: 99px; background: var(--paper); color: var(--plum); text-decoration: none; box-shadow: 0 4px 0 #c9a57f, 0 8px 14px var(--shade); }
+  #load { width: 100%; min-height: 128px; display: grid; align-content: center; gap: 12px; color: var(--paper); font-size: 18px; } #load i { display: block; height: 18px; border: 4px solid var(--paper); border-radius: 12px; background: linear-gradient(var(--gold), var(--gold)) 0 0/calc(var(--u, 0) * 100%) 100% no-repeat, var(--plum); }
+  .big { font: 400 27px/1 var(--display); width: 100%; min-height: 62px; padding: 12px 26px 14px; color: var(--plum); background: var(--gold); border: 0; border-radius: 20px; box-shadow: inset 0 0 0 5px var(--paper), 0 8px 0 #b97622, 0 16px 22px var(--shade); cursor: pointer; }
+  .big:hover { background: #ffd673; } .big:active { transform: translateY(6px); box-shadow: inset 0 0 0 5px var(--paper), 0 2px 0 #b97622, 0 5px 8px var(--shade); }
+  .big.two { background: var(--paper); font-size: 22px; min-height: 54px; box-shadow: 0 7px 0 #c9a57f, 0 14px 20px var(--shade); } .big.two:hover { background: #fff8e4; }
+  .home { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-underline-offset: 4px; }
+  @media (orientation: landscape) {
+    #menu { align-items: flex-start; justify-content: center; gap: clamp(14px, 4.6vh, 40px); padding: 60px 0 14px calc(max(24px, 5vw) + var(--sl)); }
+    h1 { font-size: min(11.5vw, 24vh); text-align: left; }
+    .foot { justify-items: start; text-align: left; width: min(40vw, 380px); } .foot p { font-size: clamp(16px, 2.6vh, 20px); }
+  }
+  @media (orientation: landscape) and (max-height: 560px) { .foot { grid-template-columns: 1fr 1fr; width: 390px; gap: 8px 14px; } .foot p { grid-column: 1 / -1; } .big, .big.two { font-size: 20px; min-height: 50px; padding: 8px 10px 10px; } h1 { font-size: min(11vw, 25vh); } #menu { gap: 12px; } .foot #load { grid-column: 1 / -1; min-height: 50px; } }
+
+  /* results: the programme from the dance contest */
+  #end, #pause { position: fixed; inset: 0; z-index: 3; display: grid; justify-items: center; align-items: end; }
+  .sheet { width: min(480px, 100% - 20px); max-height: calc(100% - 70px - var(--st)); margin-bottom: calc(10px + var(--sb)); display: flex; flex-direction: column; background: var(--paper); border-radius: 24px; overflow: hidden; box-shadow: 0 9px 0 #c9a57f, 0 22px 44px rgba(43, 19, 53, .5); animation: rise .42s cubic-bezier(.2, 1.2, .4, 1); }
+  @keyframes rise { from { transform: translateY(60%) rotate(2deg); opacity: 0; } }
+  .band { flex: none; height: 30px; background: var(--dots), var(--coral); position: relative; } .band::after { content: ""; position: absolute; inset: 0 0 0 50%; background: var(--stripes), var(--teal); }
+  .body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 14px 22px 12px; text-align: center; }
+  .body h2 { font: 400 22px/1.15 var(--display); margin: 0; text-wrap: balance; } .body p { margin: 0; }
+  .num { font: 400 74px/1 var(--display); margin: 4px 0 2px; color: var(--coral); }
+  .facts { font-size: 17px; margin: 0 0 12px !important; } #again { max-width: 320px; box-shadow: 0 7px 0 #b97622, 0 12px 18px rgba(43, 19, 53, .25); } #again:active { box-shadow: 0 1px 0 #b97622; }
+  .links { display: flex; justify-content: center; gap: 8px; margin: 12px 0 0; } .links button { background: none; border: 0; text-decoration: underline; cursor: pointer; }
+  #board { --arc-accent: #a52a26; --arc-line: rgba(43, 19, 53, .3); --arc-err: #a51f16; margin-top: 8px; padding-top: 12px; border-top: 3px dashed rgba(43, 19, 53, .35); } #team { font-size: 15px; text-align: left; margin-bottom: 8px; }
+  #board input { user-select: text; -webkit-user-select: text; background: #fff8e6; }
+  @media (orientation: portrait) { .sheet { max-height: min(66%, 640px); } }
+  @media (orientation: portrait) and (max-height: 700px) { .num { font-size: 56px; } .body { padding-top: 9px; } .body h2 { font-size: 20px; } .facts { margin-bottom: 8px !important; } .links { margin-top: 8px; } }
+  @media (orientation: landscape) { #end { justify-items: end; align-items: center; } .sheet { width: min(440px, 47vw); margin: 0 calc(3.5vw + var(--sr)) 0 0; max-height: calc(100% - 24px); } }
+  @media (orientation: landscape) and (max-height: 560px) { .sheet { margin-right: calc(68px + var(--sr)); } .num { font-size: 50px; } .body { padding: 6px 16px 8px; } .body h2 { font-size: 18px; } .facts { margin-bottom: 6px !important; font-size: 16px; } .band { height: 14px; } .links { margin-top: 6px; } }
+  #pause { align-items: center; background: rgba(43, 19, 53, .55); color: var(--paper); text-align: center; cursor: pointer; } #pause b { font: 400 54px/1.1 var(--display); display: block; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (prefers-reduced-motion: reduce) { .sheet, #strut.hop .on { animation: none; } #lives .gone { transform: none; } }
+  body.photo #hud, body.photo #tools, body.photo #menu, body.photo .pad { display: none; }
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="-1" role="img" aria-label="Game: an ostrich walking to a dance contest. Hold F to swing the coral leg and J to swing the teal leg. Let go to plant it. Hold both together and let go together to jump."></canvas>
+
+<div id="hud" hidden>
+  <span id="score">0</span>
+  <div id="row"><span id="lives" role="img" aria-label="3 falls left"></span><span id="strut" role="img" aria-label="Strut"></span></div>
+  <div id="way" aria-hidden="true"><i id="me"></i></div>
+</div>
+<div id="tools">
+  <button class="round" id="hold" type="button" aria-label="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.6"/></svg></button>
+  <button class="round" id="sound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l5 4.5V5l-5 4.5z" fill="currentColor"/><path class="on" d="M16 9.2c1.4 1.6 1.4 4 0 5.6M18.6 6.8c2.7 3 2.7 7.4 0 10.4"/><path class="off" d="M16.2 9.5l5 5M21.2 9.5l-5 5"/></svg></button>
+</div>
+<div class="pad" id="p0" aria-hidden="true" hidden><canvas width="208" height="124"></canvas><kbd>F</kbd><span class="say"></span></div>
+<div class="pad" id="p1" aria-hidden="true" hidden><canvas width="208" height="124"></canvas><kbd>J</kbd><span class="say"></span></div>
+
+<main id="menu">
+  <h1 aria-label="Two Left Feet"><span>Two Left</span><span>Feet</span></h1>
+  <div class="foot">
+    <p id="line">One ostrich. One leg each.</p>
+    <div id="load"><span>Lacing both shoes</span><i></i></div>
+    <button class="big" id="two" type="button" hidden>Two players</button>
+    <button class="big two" id="one" type="button" hidden>Just me</button>
+    <button class="big" id="retry" type="button" hidden>Try again</button>
+  </div>
+  <a class="home" href="../">All games</a>
+</main>
+
+<section id="end" hidden aria-labelledby="verdict">
+  <div class="sheet"><div class="band"></div><div class="body">
+    <h2 id="verdict"></h2>
+    <div class="num" id="final">0</div>
+    <p class="facts" id="facts"></p>
+    <button class="big" id="again" type="button">Play again</button>
+    <div class="links"><button class="home" id="swap" type="button"></button><a class="home" href="../">All games</a></div>
+    <div id="board"></div><p id="team">Playing as two? Save one team name, like Wobblers.</p>
+  </div></div>
+</section>
+<div id="pause" hidden role="button" tabindex="0" aria-label="Paused. Go on."><p><b>Paused</b>Tap to go on</p></div>
+<div id="live" class="sr" role="status"></div>
+
+<script src="sim.js"></script>
+<script src="rig.js"></script>
+<script src="scene.js"></script>
+<script src="art3d.js"></script>
+<script src="sound.js"></script>
+<script src="../shared/leaderboard.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), stage = $('stage'), rig = FeetRig.create(), INK = FeetScene.INK, LEG = FeetScene.LEG, LENGTH = FeetSim.LENGTH, T = FeetSim.T, R = Math.random;
+  const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, x) { try { localStorage.setItem(k, x); } catch (e) {} } };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), touchy = matchMedia('(hover: none), (pointer: coarse)');
+  const best = { 1: Math.max(0, parseInt(store.get('feet-best-1'), 10) || 0), 2: Math.max(0, parseInt(store.get('feet-best-2'), 10) || 0) };
+  let scene = null, v = null, art = null, muted = store.get('feet-mute') === '1', mode = 'menu', players = 2, paused = false, game = null, manual = false, last = 0, overT = 0, endAt = 0, told = null, faceT = 0, faceNow = 'haughty', shown = '', photo = false, hops = 0;
+  const fx = { t: 0, bits: [], pops: [], prints: [], cast: [], lit: new Map(), shake: 0, bob: 0, beat: 0, rays: 0, face: 'haughty', arc: null };
+  const snd = FeetSound.create(() => muted), quiet = () => mode === 'menu' || photo;
+
+  /* ---------- effects ---------- */
+  const pop = (str, x, y, size, col, life = 1.1) => fx.pops.push({ str, x, y: y - game.ground(x), size, col, t: 0, life });
+  const bit = o => { if (fx.bits.length < 110) { o = Object.assign({ t: 0, vx: 0, vy: 0, a: 0, va: 0, r: 5, life: .6, g: 0, col: INK.paper }, o); o.floor = 14 - game.ground(o.x); o.y += o.floor - 14; fx.bits.push(o); } };
+  function feathers(n, x, y, push = 1) { for (let i = 0; i < n; i++) bit({ k: 'feather', x: x + (R() - .5) * 70, y: y + (R() - .5) * 40, vx: (R() - .3) * 520 * push, vy: (-R() * 440 - 60) * push, a: R() * 6, va: (R() - .5) * 9, r: .7 + R() * .8, g: 260, drag: 2.4, life: 1.5 + R(), col: [INK.plum, INK.plum2, INK.paper, INK.plum3][i & 3] }); }
+  function dust(n, x, spread = 60, col = INK.paper) { for (let i = 0; i < n; i++) bit({ k: 'dust', x: x + (R() - .5) * spread, y: 8 + R() * 8, vx: (R() - .5) * 150, vy: -20 - R() * 90, r: 5 + R() * 9, life: .35 + R() * .35, g: 60, drag: 2, col }); }
+  function splash(x, n) { for (let i = 0; i < n; i++) bit({ k: 'dust', x: x + (R() - .5) * 50, y: 0, vx: (R() - .5) * 420, vy: -160 - R() * 420, r: 5 + R() * 8, life: .8, g: 1300, col: R() < .5 ? INK.water : INK.waterL }); }
+  function sparks(n, x, y, col) { for (let i = 0; i < n; i++) { const a = R() * 6.3, q = 60 + R() * 170; bit({ k: 'spark', x, y, vx: Math.cos(a) * q, vy: Math.sin(a) * q - 80, r: 12 + R() * 14, life: .5 + R() * .3, drag: 1.5, col: col || (R() < .5 ? INK.paper : INK.gold) }); } }
+  const face = (f, len) => { faceNow = f; faceT = len; };
+
+  // short advice, shown over the pad it is meant for. Leg 2 means both
+  const tell = (leg, text, now, len) => { told = { leg, text, now, until: fx.t + len }; };
+  function on(type, d) {
+    const s = game.s, loud = !quiet();
+    if (type === 'step') {
+      fx.beat++; fx.bob = calm.matches ? 0 : 2 + s.level * 1.6; rig.kick(.35 + s.level * .1); if (d.zone && d.good) fx.lit.set(d.zone, fx.t); dust(d.stride > 150 ? 6 : 3, d.x, 40, d.zone && d.zone.k !== 'log' ? INK.paper : INK.mauve);
+      for (const p of fx.prints) if (!p.on && p.leg === d.leg && Math.abs(p.x - d.x) < 60) { p.on = true; if (loud) snd.ding(d.leg); sparks(4, p.x, -10); }
+      if (s.level > 1 && d.even) sparks(s.level, d.x, -8, LEG[d.leg]);
+      if (loud) { if (d.good) snd.step(d.leg, s.level, s.beat, d.even); if (d.tiny && s.tangle > 1) tell(1 - d.leg, 'Hold longer', false, 1.6); }
+    }
+    else if (type === 'bad') { fx.lit.set(d.zone, fx.t); const k = d.zone.k; if (k === 'puddle') { splash(d.x, 14); if (loud) { snd.splash(.5); pop('Wet', d.x, -70, 34, INK.waterL); } } else if (k === 'croc') { if (loud) { snd.snap(); pop('Snap', d.x, -120, 54); } } else if (k === 'river') { splash(d.x, 26); if (loud) snd.splash(1); } else if (k !== 'gap' && loud) { snd.squeak(); pop('Wrong foot', d.x, -84, 36, '#fff'); } }
+    else if (type === 'stub') { dust(5, d.x + 20, 30); fx.shake = calm.matches ? 0 : 4; if (loud) { snd.stub(); pop('Toe', d.x + 20, -70, 32); if (d.bar) tell(2, 'Jump it', false, 1.8); else tell(d.leg, 'Hold longer', false, 1.8); } }
+    else if (type === 'scrape') { dust(4, d.x, 30); if (loud) snd.stub(); }
+    else if (type === 'crouch') { told = null; if (loud) { snd.crouch(); if (hops < 2) pop('Together', s.x + 60, -440, 46, INK.paper, .9); } dust(3, s.x, 90); }
+    else if (type === 'jump') { hops++; dust(9, s.x, 90); feathers(3, s.x, -200, .5); face(d.q < .6 ? 'panic' : 'smug', .7); if (loud) { snd.jump(d.power, d.q); if (d.q < .5) { pop('Lopsided', s.x, -380, 42); tell(2, 'Let go together', false, 2.4); } } }
+    else if (type === 'help') { told = null; dust(12, s.x, 100); feathers(6, s.x, -160, .7); face('side', 1.2); if (loud) { snd.jump(.7, 1); pop('Moving on', s.x + 60, -440, 44); } }
+    else if (type === 'landed') { fx.beat++; rig.kick(1.3); fx.shake = calm.matches ? 0 : 5; dust(12, d.x, 120); if (d.good) for (const f of s.feet) { const z = game.zoneAt(f.x); if (z) fx.lit.set(z, fx.t); } if (d.q > .9 && d.good && !d.back) sparks(8, d.x, -20); if (loud) snd.landed(d.power, d.q); }
+    else if (type === 'bump') { feathers(4, s.x, -80, .6); if (loud) { snd.bump(); pop(d.hard ? 'Oof' : 'Steady', s.x + 30, -340, 40); } }
+    else if (type === 'tip') { if (loud) snd.tip(); } else if (type === 'clonk') { dust(12, d.x - 20, 70); fx.shake = calm.matches ? 0 : 6; rig.kick(1.2); if (loud) snd.clonk(); }
+    else if (type === 'level') { if (loud) snd.level(d.level, d.up); if (d.up) { sparks(6 + d.level * 3, s.x, -240); if (loud && d.level > 1) pop(['', '', 'Strut', 'Big strut', 'Full strut'][d.level], s.x - 20, -470, 44, INK.paper, 1.2); $('strut').classList.remove('hop'); void $('strut').offsetWidth; $('strut').classList.add('hop'); } }
+    else if (type === 'near') { face('panic', .5); feathers(3, s.x, -230, .6); if (loud) snd.woah(); }
+    else if (type === 'save') { if (loud) snd.phew(); face('side', .9); }
+    else if (type === 'fall') {
+      if (d.kind !== 'pit') feathers(calm.matches ? 8 : 18, s.x, -220); fx.shake = calm.matches ? 0 : 5; face('panic', T.trip); if (loud) { snd.fall(d.kind); lives(); say(d.lives ? d.lives + (d.lives === 1 ? ' fall left' : ' falls left') : 'That was the last fall'); }
+      fx.cast.filter(o => o.k && Math.abs(o.x - s.x) < v.VW).forEach(o => { o.wait = .45 + R() * .5; o.hold = 2.4 + R(); o.mark = '' + s.lives; });
+      if (loud) { const up = s.feet[0].t > s.feet[1].t ? 0 : 1; if (d.kind === 'flop') tell(2, 'One at a time', false, 2.6); else if (d.kind === 'pit') tell(2, 'Hold longer', false, 2.6); else if (d.kind === 'face' && s.feet[up].up && s.feet[up].t > .7) tell(up, 'Plant sooner', false, 2.6); }
+    }
+    else if (type === 'thud') { if (d.kind === 'pit') { dust(10, s.x, 80); if (loud) snd.thud('pit'); face('dazed', T.slide); return; } fx.shake = calm.matches ? 0 : 13; rig.kick(1.7); face('dazed', T.slide); feathers(9, s.x, -90, .8); if (d.kind === 'splash') splash(s.x, 20); else dust(14, s.x + 40, 140); if (loud) snd.thud(d.kind); }
+    else if (type === 'rise') { face('side', 1.6); dust(8, s.x, 110); if (loud) snd.ahem(); }
+    else if (type === 'finish') { face('smug', 99); sparks(26, s.x + 60, -300); feathers(8, s.x, -260); if (loud) { snd.finish(); hud(); pop(s.falls ? 'You made it' : 'Not one fall', s.x + 330, -170, 52, INK.paper, 2.4); say('You reached the dance floor. Both legs may stomp.'); tell(2, 'Stomp', true, 5); $('hold').hidden = true; } }
+    else if (type === 'stomp') { fx.beat++; fx.shake = calm.matches ? 0 : 6; rig.kick(1); fx.bob = 6; sparks(9, d.x, -10, LEG[d.leg]); sparks(3, d.x, -60); if (loud) snd.stomp(d.leg); told = null; }
+    else if (type === 'over') { overT = 0; if (loud) mode = 'ending'; }
+  }
+
+  /* ---------- readout ---------- */
+  const say = t => { $('live').textContent = t; };
+  const FALL = '<svg viewBox="0 0 20 28"><path d="M9 27C2 20 1 9 7 2c8 1 11 9 8 16-1 4-3 7-6 9zM9 27L8 8" fill="#fdeecb" stroke="#2b1335" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>', NOTE = '<svg viewBox="0 0 19 25"><path d="M7 4l10-2v15a4 3.2 0 1 1-2.6-3V7.5L9.5 8.5V20A4 3.2 0 1 1 7 17z"/></svg>';
+  $('lives').innerHTML = FALL.repeat(3); $('strut').innerHTML = NOTE.repeat(4);
+  function lives() { [...$('lives').children].forEach((c, i) => c.classList.toggle('gone', i >= game.s.lives)); $('lives').setAttribute('aria-label', game.s.lives + ' falls left'); }
+  function hud() { const s = game.s, key = s.score + '|' + s.level + '|' + s.metre; if (key === shown) return; shown = key; $('score').textContent = s.score; $('me').style.left = s.metre / LENGTH * 1e4 + '%'; [...$('strut').children].forEach((c, i) => c.classList.toggle('on', i < s.level)); $('strut').setAttribute('aria-label', 'Strut ' + s.level + ' of 4'); }
+  const says = [$('p0').querySelector('.say'), $('p1').querySelector('.say')], pad = [$('p0'), $('p1')];
+  function hints() { // new ideas are walked through on the pads themselves
+    const s = game.s, [a, b] = s.feet; let h = null; fx.arc = null; if (told && fx.t > told.until) told = null;
+    if (s.crouch) { // show where this jump would land
+      const l = FeetSim.leap(clamp(s.crouch.t / T.full, 0, 1), s.crouch.v * Math.exp(-1.2 * s.crouch.t)), mid = (a.x + b.x) / 2, to = mid + l.far, lead = a.x > b.x ? 26 : -26; fx.arc = { x: mid, to, high: l.high, y0: game.ground(mid), y1: FeetSim.heightAt(game.course, to), feet: [to + lead, to - lead] };
+    }
+    if (s.phase === 'walk') {
+      const front = Math.max(a.x, b.x), z = game.course.zones.find(q => q.x1 > front && (q.k === 'bar' || q.k === 'gap' || q.jump)), up = s.feet.findIndex(f => f.up && !f.dropping);
+      if (hops < 3 && z && z.x0 - front < 300 && !s.jump) { if (s.crouch) h = fx.arc.to - 26 > z.x1 + 18 ? { leg: 2, text: 'Let go', now: true } : { leg: 2, text: 'Hold' }; else if (up < 0 && z.x0 - front < (z.x1 - z.x0 > 100 ? 75 : 150)) h = { leg: 2, text: 'Both hold' }; }
+      else if (s.x < 720 && s.steps < 9 && !a.dropping && !b.dropping && !s.jump && !s.crouch) { const i = up >= 0 ? up : a.x < b.x ? 0 : 1; h = up >= 0 && s.feet[i].x - s.feet[1 - i].x > 88 ? { leg: i, text: 'Let go', now: true } : { leg: i, text: 'Hold' }; }
+    }
+    if (!h && s.phase === 'walk' && s.idle > 2.5 && !s.jump && !s.crouch) h = { leg: a.x < b.x ? 0 : 1, text: 'Hold' }; // nobody has moved for a while: it is the back leg's turn
+    if (told && !s.crouch) h = told; says.forEach((q, i) => { const t = h && (h.leg === i || h.leg === 2) ? h.text : ''; if (q.textContent !== t) q.textContent = t; if (t) q.classList.toggle('now', !!h.now); }); pad.forEach(p => p.classList.toggle('both', !!s.crouch));
+  }
+
+  /* ---------- rounds ---------- */
+  function fresh(seed, course) { fx.bits.length = fx.pops.length = 0; fx.lit = new Map(); fx.shake = fx.bob = fx.rays = 0; fx.arc = null; faceT = 0; told = null; shown = ''; hops = 0; game = FeetSim.create({ seed, on, course }); rig.reset(); fx.cast = scene.cast(game.course, seed); fx.prints = []; v.up = 0; }
+  function start(n, seed) {
+    if (!scene) return;
+    players = n === 1 || n === 'one' ? 1 : 2; snd.wake(); mode = 'play'; paused = false; photo = false; document.body.classList.remove('photo'); held.clear(); fresh(seed == null ? R() * 2147483647 | 0 : seed); [152, 272, 392, 512, 632, 752].forEach((x, i) => fx.prints.push({ x, leg: i & 1, on: false }));
+    fx.cast.push({ k: 'vulture', x: LENGTH + 230, hit: 0, look: -1, ph: 1, judge: 1 }, { k: 'meerkats', x: LENGTH + 392, hit: 0, look: -1, ph: 3 }); v.cam = game.s.x - v.VW * v.at;
+    $('menu').hidden = $('end').hidden = $('pause').hidden = true; for (const i of ['hud', 'hold', 'p0', 'p1']) $(i).hidden = false; pads(); hud(); lives(); stage.focus({ preventScroll: true }); say('Go. Coral leg first.');
+  }
+  const SHORT = [[0, 'The vulture has seen chairs walk further.'], [16, 'The meerkats would like to look away now.'], [50, 'The warthog lowered the newspaper. Briefly.'], [100, 'A tortoise with luggage has overtaken you.'], [160, 'The giraffe took off its sunglasses for this.'], [215, 'You could hear the band from there.']];
+  const HOME = ['The judges have put their pens down.', 'One fall. Two left feet. Good enough.', 'You arrived, in the loosest sense.'];
+  function finish() {
+    mode = 'end'; endAt = performance.now(); const s = game.s, nu = s.score > best[players]; if (nu) { best[players] = s.score; store.set('feet-best-' + players, s.score); } letGo(); fx.arc = null;
+    $('verdict').textContent = s.finished ? HOME[s.falls] : SHORT.filter(l => s.metre >= l[0]).pop()[1]; $('final').textContent = s.score;
+    $('facts').textContent = `${s.metre} of ${LENGTH / 100} m · ${s.falls === 0 ? 'No falls' : s.falls === 1 ? '1 fall' : s.falls + ' falls'} · ${nu && s.score ? 'New best' : 'Best ' + best[players]}`; $('swap').textContent = players === 2 ? 'Just me' : 'Two players'; $('team').hidden = players === 1;
+    for (const i of ['hud', 'hold', 'p0', 'p1']) $(i).hidden = true; $('end').hidden = false; $('end').querySelector('.body').scrollTop = 0; $('again').focus({ preventScroll: true }); snd.end(s.finished); say(`Score ${s.score}. ${s.metre} metres.`);
+    if (window.Arcade) Arcade.board($('board'), players === 2 ? { game: 'feet2', title: 'Two Left Feet, two players', score: s.score } : { game: 'feet1', title: 'Two Left Feet, just me', score: s.score });
+  }
+  function pause(yes) { if (mode !== 'play' || paused === yes) return; paused = yes; letGo(); $('pause').hidden = !yes; if (yes) { snd.uncrouch(); snd.sleep(); } else { last = performance.now(); snd.wake(); stage.focus({ preventScroll: true }); } }
+
+  // the front page: the bird on a good day
+  let demoAt = 0, demoLeg = 0; const OPEN = { zones: [], sections: [], length: LENGTH };
+  function demo(dt) { game.step(dt); const s = game.s; if (s.t > demoAt) { game.press(demoLeg); game.release(demoLeg, s.t + .5); demoLeg ^= 1; demoAt = s.t + .6; } if (s.x > LENGTH - 2500) openMenu(); }
+  function openMenu() { mode = 'menu'; fresh(4, OPEN); demoAt = .3; demoLeg = 0; v.cam = -v.VW * (v.W > v.H ? .66 : .34); }
+
+  /* ---------- the loop ---------- */
+  function advance(dt) {
+    fx.t += dt; if (mode === 'menu') demo(dt); else game.step(dt);
+    const s = game.s; rig.step(s, dt, game.ground); if (mode === 'ending' && (overT += dt) > (s.finished ? .2 : 1.1)) finish();
+    // camera
+    const wide = v.W > v.H, at = mode === 'menu' ? (wide ? .66 : .34) : s.finished ? (wide ? .28 : .36) : v.at, aim = s.x + (mode === 'menu' || s.phase !== 'walk' ? 0 : clamp(s.v, 0, 500) * .13) - v.VW * at; v.cam += (aim - v.cam) * (1 - Math.exp(-(s.phase === 'fall' ? 7.5 : 6) * dt)); v.up += (-rig.gy * .92 - v.up) * (1 - Math.exp(-3.2 * dt)); fx.shake = Math.abs(fx.shake) < .3 ? 0 : -fx.shake * Math.exp(-9 * dt); fx.bob *= Math.exp(-9 * dt);
+    fx.rays = s.finished || s.level > 1 ? (calm.matches ? 1 : 1 + (fx.beat & 1)) : 0;
+    faceT = Math.max(0, faceT - dt); const w = Math.abs(s.b); fx.face = s.phase === 'out' ? 'dazed' : faceT > 0 ? faceNow : s.phase === 'walk' && w > .5 ? 'panic' : s.crouch ? 'side' : s.level > 2 ? 'smug' : s.idle > 1.6 ? 'side' : 'haughty';
+    for (const o of fx.cast) if (o.k) { const d = s.x - o.x; if (Math.abs(d) > v.VW * 1.2) continue; o.look += (clamp(d / 160, -1, 1) - o.look) * (1 - Math.exp(-6 * dt)); if (o.wait > 0) o.wait -= dt; else if (o.hold > 0) { o.hold -= dt; o.hit += (1 - o.hit) * (1 - Math.exp(-9 * dt)); } else o.hit *= Math.exp(-4 * dt); if (o.k === 'tortoise' && o.hit < .2) o.x += 9 * dt; if (o.judge && s.finished && s.dance > 1.2) o.score = ['10', '7', '4'][s.falls]; }
+    if (s.phase === 'fall' && s.fall.stage === 'slide' && s.fall.kind !== 'pit' && R() < dt * 45) { s.fall.kind === 'splash' ? splash(s.x, 3) : dust(2, s.x - 30, 90); }
+    for (const p of fx.bits) { p.t += dt; const g = Math.exp(-(p.drag || 0) * dt); p.vy += p.g * dt; p.vx *= g; p.vy *= g; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.va * dt; if (p.k === 'feather') { p.x += Math.sin(p.t * 5 + p.r * 9) * 34 * dt; if (p.y > p.floor) { p.y = p.floor; p.vx = 0; p.va = 0; } } } fx.bits = fx.bits.filter(p => p.t < p.life); for (const p of fx.pops) p.t += dt; fx.pops = fx.pops.filter(p => p.t < p.life);
+    if (mode === 'play') { hud(); hints(); }
+  }
+  const paint = () => scene.render(game, rig, fx);
+  function frame(now) { requestAnimationFrame(frame); const dt = clamp((now - last) / 1000, 0, .1); last = now; if (manual || document.hidden) return; if (!paused) advance(dt); paint(); pace(dt); }
+  // if frames keep coming late, draw fewer pixels
+  let slow = 0, cap = 2; function pace(dt) { if (!dt || dt >= .1) return; slow = Math.max(0, slow + (dt > .0225 ? 1 : -.6)); if (slow > 30 && v.dpr > 1) { slow = 0; cap = Math.max(1, v.dpr - .34); resize(); } }
+  function resize() { const w = innerWidth, h = innerHeight; if (!w || !h || !scene) return; const off = game ? (game.s.x - v.cam) / (v.VW || 1) : 0; scene.resize(w, h, Math.min(cap, devicePixelRatio || 1)); if (game) { v.cam = game.s.x - off * v.VW; paint(); } }
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 90); });
+
+  /* ---------- hands: every key and finger is tracked by itself, a leg stays up while anything holds it ---------- */
+  const held = new Map(), KEYS = { KeyF: 0, KeyJ: 1 }, holds = leg => [...held.values()].includes(leg); // held: what is pressing -> leg
+  const when = e => game.now + clamp((e.timeStamp - last) / 1000, 0, .1); // events between two frames keep their own time
+  const pads = () => pad.forEach((p, i) => p.classList.toggle('on', holds(i)));
+  function down(id, leg, e) { const was = holds(leg); held.set(id, leg); pads(); if (!was && mode === 'play' && !paused) game.press(leg, when(e)); }
+  function up(id, e) { const leg = held.get(id); if (leg == null) return; held.delete(id); pads(); if (!holds(leg)) game.release(leg, when(e)); }
+  function letGo() { held.clear(); pads(); if (game) { game.release(0); game.release(1); } }
+  const kb = yes => document.body.classList.toggle('kb', yes);
+  stage.addEventListener('pointerdown', e => { if (e.button) return; e.preventDefault(); document.body.classList.remove('keys'); if (e.pointerType !== 'mouse') kb(false); if (mode !== 'play') return; try { stage.setPointerCapture(e.pointerId); } catch (x) {} down('p' + e.pointerId, e.clientX < innerWidth / 2 ? 0 : 1, e); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) stage.addEventListener(ev, e => up('p' + e.pointerId, e));
+  for (const ev of ['touchstart', 'touchmove', 'contextmenu', 'dblclick', 'selectstart']) stage.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  document.addEventListener('contextmenu', e => { if (mode === 'play') e.preventDefault(); }); document.addEventListener('gesturestart', e => { if (mode === 'play') e.preventDefault(); });
+  addEventListener('wheel', e => { if (e.ctrlKey && mode === 'play') e.preventDefault(); }, { passive: false });
+  addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return; const near = q => e.target.closest && e.target.closest(q), go = e.key === ' ' || e.key === 'Enter'; if (near('input')) return; document.body.classList.add('keys');
+    if (e.code in KEYS) { if (mode === 'play') { e.preventDefault(); kb(true); if (!e.repeat && !paused) down(e.code, KEYS[e.code], e); } return; }
+    if ((e.key === 'Escape' || e.code === 'KeyP') && mode === 'play' && !e.repeat) return pause(!paused);
+    if (!go) return; if (paused) { e.preventDefault(); return e.repeat ? 0 : pause(false); }
+    const ui = near('button,a'); if (mode === 'play') { if (!ui) e.preventDefault(); return; }
+    if (mode === 'end' && (e.repeat || performance.now() - endAt < 350) && e.target === $('again')) e.preventDefault(); else if (!ui && !e.repeat) { e.preventDefault(); if (mode !== 'ending') start(players); }
+  });
+  addEventListener('keyup', e => { if (e.code in KEYS) up(e.code, e); if (e.key === ' ' && mode === 'end' && performance.now() - endAt < 350) e.preventDefault(); });
+  $('two').addEventListener('click', () => start(2)); $('one').addEventListener('click', () => start(1)); $('again').addEventListener('click', () => start(players)); $('swap').addEventListener('click', () => start(3 - players)); $('hold').addEventListener('click', () => pause(true)); $('pause').addEventListener('pointerdown', e => { e.preventDefault(); pause(false); });
+  const mark = () => { const b = $('sound'); b.setAttribute('aria-pressed', !muted); b.setAttribute('aria-label', muted ? 'Sound is off' : 'Sound is on'); b.querySelector('.on').style.display = muted ? 'none' : ''; b.querySelector('.off').style.display = muted ? '' : 'none'; };
+  $('sound').addEventListener('click', e => { muted = !muted; store.set('feet-mute', muted ? '1' : '0'); mark(); if (muted) snd.sleep(); else { snd.wake(); setTimeout(() => snd.ding(0), 60); } if (e.detail && mode === 'play') stage.focus({ preventScroll: true }); });
+  addEventListener('blur', () => { letGo(); pause(true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { letGo(); pause(true); snd.sleep(); } else if (!paused && !muted && snd.ctx) snd.wake(); });
+
+  /* ---------- test hooks ---------- */
+  window.feetGame = {
+    get state() { const s = game.s; return { mode, players, paused, phase: s.phase, over: s.over, finished: s.finished, score: s.score, metre: s.metre, falls: s.falls, lives: s.lives, steps: s.steps, jumps: s.jumps, crouch: !!s.crouch, air: !!s.jump, level: s.level, balance: s.b, x: s.x, time: s.t, up: s.feet.map(f => f.up), best: { ...best }, muted, audio: snd.ctx ? snd.ctx.state : 'none' }; },
+    get sim() { return game; }, get view() { return v; }, get scene() { return scene; }, fx, rig, set manual(x) { manual = x; }, get manual() { return manual; },
+    step(dt, draw = true) { advance(dt); if (draw) paint(); }, press: leg => game.press(leg), release: leg => game.release(leg), start,
+    photo(yes = true) { photo = yes; document.body.classList.toggle('photo', yes); }, paint
+  };
+
+  /* ---------- fetch the pictures, then open the doors ---------- */
+  function ready(set) {
+    art = set; scene = FeetScene.create(stage, art); v = scene.v; [0, 1].forEach(i => { const c = pad[i].querySelector('canvas').getContext('2d'); c.setTransform(2.05, 0, 0, 2.05, 102, 98); c.lineJoin = c.lineCap = 'round'; art.parts.shoe(c, { leg: i }); });
+    resize(); openMenu(); $('load').hidden = $('retry').hidden = true; $('two').hidden = $('one').hidden = false; requestAnimationFrame(t => { last = t; requestAnimationFrame(frame); });
+  }
+  function load() {
+    $('load').hidden = false; $('retry').hidden = true; const bar = $('load'), fonts = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('20px Shrikhand', 'Aa1'), document.fonts.load('600 14px Gabarito')]).catch(() => {}) : null; bar.style.setProperty('--u', 0);
+    Promise.all([window.FeetArt3D ? FeetArt3D.load({ base: 'img/', progress: u => bar.style.setProperty('--u', u) }) : Promise.reject(new Error('art3d.js is missing')), Promise.race([fonts, new Promise(r => setTimeout(r, 2500))])]).then(([set]) => ready(set)).catch(e => { console.warn(e); $('load').hidden = true; $('line').textContent = 'The pictures did not load. Check your connection.'; $('retry').hidden = false; });
+  }
+  $('retry').addEventListener('click', () => { $('line').textContent = 'One ostrich. One leg each.'; load(); });
+  mark(); kb(!touchy.matches); load();
+})();
+</script>
+</body>
+</html>

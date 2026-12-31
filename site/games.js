@@ -6,6 +6,8 @@ window.GAMES = [
     blurb: 'Sneak out of class, dodge the teacher\'s pet and pull the biggest stunt the gym has ever seen.' },
   { id: 'nine-lives', title: 'Nine Lives', path: 'nine-lives/', status: 'live', minutes: 1, boards: ['knock', 'laser', 'box', 'sun', 'river'],
     blurb: 'Five quick games about cats doing exactly what they want.' },
-  { id: 'capy', title: 'Everyone Sits on Capy', path: 'capy/', status: 'test', minutes: 1, boards: ['capy'],
+  { id: 'two-left-feet', title: 'Two Left Feet', path: 'two-left-feet/', status: 'test', minutes: 2, boards: ['feet2', 'feet1'],
+    blurb: 'One ostrich, two players, one leg each. Strut to the dance contest without falling over.' },
+  { id: 'capy', title: 'Everyone Sits on Capy', short: 'Capy', path: 'capy/', status: 'test', minutes: 1, boards: ['capy'],
     blurb: 'Every animal in the hot spring wants the same seat. Keep the pile up.' }
 ];
