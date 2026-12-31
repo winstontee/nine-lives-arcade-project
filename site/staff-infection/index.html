@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Staff Infection: an Own the School game</title>
+<meta name="description" content="A free cartoon survival game. The teachers have turned into zombies. Use spitballs, a slingshot and whatever the school has lying around to wake them up, then face the principal.">
+<meta name="theme-color" content="#231a2e">
+<!-- share links need the full address: change these two if the site moves -->
+<meta property="og:url" content="https://nine-lives-arcade.netlify.app/staff-infection/">
+<meta property="og:image" content="https://nine-lives-arcade.netlify.app/staff-infection/art/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A student with a slingshot faces zombie teachers in a school cafeteria.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Back Row Arcade">
+<meta property="og:title" content="Staff Infection: an Own the School game">
+<meta property="og:description" content="The teachers are zombies. Wake them up with spitballs, a slingshot and a lot of meatloaf.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:"Lilita One";font-weight:400;font-display:swap;src:url(fonts/lilita-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#231a2e;--paper:#fff8e6;--yellow:#ffc53d;--red:#e5432d}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+[hidden]{display:none!important}
+main{height:100vh;height:100dvh;display:flex;flex-direction:column}
+#hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--ink);color:var(--paper);padding:8px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));font-size:15px;font-weight:800;min-height:60px}
+#hud b{font:400 19px/1.1 "Lilita One",Impact,sans-serif;margin-right:auto}
+#slips{display:flex;gap:4px;align-items:center}
+#slips i{width:14px;height:19px;border-radius:2px;border:2px solid #ff9db0;transform:rotate(-6deg)}
+#slips i.on{background:#ff9db0}
+#score{font:400 21px/1 "Lilita One",Impact,sans-serif;color:var(--yellow);font-variant-numeric:tabular-nums}
+#hud a{color:inherit;display:inline-flex;align-items:center;min-height:44px;text-underline-offset:3px}
+#hud button{background:none;color:inherit;border:2px solid #7c6d92;border-radius:9px;font:inherit;min-height:44px;padding:4px 10px;cursor:pointer}
+#stage{flex:1 1 0;min-height:0;position:relative;overflow:hidden;background:var(--ink)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#load{position:absolute;inset:0;display:grid;place-content:center;gap:12px;color:var(--paper);text-align:center;padding:20px}
+#load span{display:block;width:200px;height:14px;border-radius:9px;background:#55476a;overflow:hidden;margin:auto}#load i{display:block;height:100%;width:0;background:var(--yellow)}
+#boss{position:absolute;left:50%;top:10px;transform:translateX(-50%);width:min(440px,82%);text-align:center;color:var(--paper);font:400 19px/1.2 "Lilita One",Impact,sans-serif;text-shadow:0 2px 0 var(--ink),0 0 6px var(--ink);pointer-events:none}
+#boss span{display:block;height:16px;border:3px solid var(--ink);border-radius:9px;background:#5f8a45;overflow:hidden;margin-top:4px}#boss i{display:block;height:100%;width:0;background:var(--yellow)}
+#bag{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:6px;align-items:center}
+.slot{display:flex;align-items:center;gap:8px;min-width:50px;height:50px;padding:3px;justify-content:center;background:var(--paper);border:3px solid var(--ink);border-radius:12px;cursor:pointer;opacity:.92;color:var(--ink);touch-action:manipulation}
+.slot.next{background:var(--yellow);height:58px;padding:3px 12px 3px 6px;cursor:default}.slot em{font:400 17px/1.05 "Lilita One",Impact,sans-serif;white-space:nowrap}
+.ic{display:grid;place-items:center;flex:none}.ic i{display:block;background-repeat:no-repeat!important}
+.rb{display:block;width:28px;height:15px;border:4px solid var(--red);border-radius:50%;transform:rotate(-24deg)}
+.touch #bag{bottom:auto;top:8px;flex-wrap:nowrap}.touch #boss{top:72px}
+.touch #bag{max-width:96vw}
+@media(orientation:landscape){.touch #bag{left:max(10px,env(safe-area-inset-left));transform:none;flex-direction:column;align-items:flex-start}.touch #boss{top:6px}}
+.touch .slot{min-width:44px;height:44px;padding:1px}.touch .slot.next{height:48px;padding:1px 9px 1px 4px}.touch .slot em{font-size:15px}
+#panel{flex:none;background:var(--paper);border-top:5px solid var(--ink);padding:16px 16px calc(18px + env(safe-area-inset-bottom));max-height:74%;overflow-y:auto}
+#panel>div{width:100%;max-width:780px;margin:auto}
+h1,h2{font:400 clamp(36px,6vw,54px)/1.05 "Lilita One",Impact,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font-size:clamp(26px,4.5vw,36px)}
+p{margin:0 0 10px;max-width:68ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}.row>*{flex:1 1 150px}
+.btn{font:800 16px/1.2 Nunito,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:13px;min-height:54px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:manipulation}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:#d23a26;color:#fff;font:400 22px/1.1 "Lilita One",Impact,sans-serif}
+.btn small{display:block;font:600 14px/1.3 Nunito,sans-serif}
+:focus-visible{outline:4px solid #2f7be0;outline-offset:2px}
+.note{font-size:15px;margin:0 0 12px}
+kbd{font:800 13px Nunito,sans-serif;border:2px solid currentColor;border-radius:5px;padding:0 5px;margin-right:2px}
+.gear{list-style:none;margin:0 0 12px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px 18px}
+.gear li{display:flex;gap:10px;align-items:center;font-size:15px;line-height:1.3}.gear b{display:block;font:400 18px/1.15 "Lilita One",Impact,sans-serif}
+#lb{margin-top:16px;--arc-accent:#b02a18;--arc-err:#b02a18}
+.taps{display:none}.touch .taps{display:block}.touch .keys{display:none}
+@media(max-width:640px){#hud{gap:4px 12px;padding:6px 12px}#hud::after{content:'';flex-basis:100%;order:1;height:0}#where,#slips,#score{order:2}#score{margin-left:auto}#panel{padding:13px 14px calc(14px + env(safe-area-inset-bottom))}}
+@media(max-height:460px){#hud{min-height:0;padding-block:3px}#hud button{min-height:40px}#panel{max-height:82%;padding-block:10px}h1{font-size:32px}p,.note{font-size:14.5px;margin-bottom:8px}}
+</style>
+</head>
+<body>
+<main>
+<div id="hud"><b>Staff Infection</b><div id="where" hidden></div><div id="slips" hidden role="img"><i></i><i></i><i></i><i></i><i></i></div><div id="score" hidden></div><a id="home" href="../">All games</a><button id="menu" hidden>Menu</button><button id="snd" aria-pressed="true">Sound on</button></div>
+<div id="stage"><canvas id="cv" role="img" aria-label="A cartoon school room, seen from above, with zombie teachers shuffling towards a student who has a slingshot."></canvas><div id="load"><div id="loadt">Taking the register</div><span><i></i></span></div><div id="boss" hidden><div id="bossn"></div><span><i id="bossb"></i></span></div><div id="bag" hidden></div></div>
+<div id="panel" hidden></div>
+</main>
+<script src="../shared/leaderboard.js" defer></script>
+<script src="art.js"></script>
+<script src="sim.js"></script>
+<script src="sound.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

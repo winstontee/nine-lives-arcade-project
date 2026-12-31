@@ -1,7 +1,7 @@
 import { getStore } from "@netlify/blobs";
 
 // Highest score a fair round can plausibly reach, per game. Anything above is rejected.
-const MAX_SCORE = { knock: 200, laser: 80, box: 500, sun: 6000, river: 600, school: 7480, capy: 530, feet2: 12000, feet1: 12000 };
+const MAX_SCORE = { knock: 200, laser: 80, box: 500, sun: 6000, river: 600, school: 7480, staff: 48210, capy: 530, feet2: 12000, feet1: 12000 };
 const known = (game) => typeof game === "string" && Object.hasOwn(MAX_SCORE, game);
 const TOP = 10;
 const KEEP = 50;
