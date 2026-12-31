@@ -1,3 +1,29 @@
 [build]
   publish = "site"
   functions = "netlify/functions"
+
+# Pages, scripts and everything not listed below keep Netlify's default: the browser checks for a newer copy each time.
+# In particular own-the-school/art stays on that default, because art.js and its pictures have to match.
+
+# Font files never change under the same name. If you swap one, give it a new name.
+[[headers]]
+  for = "/shared/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# Front page pictures can be redone under the same name, so keep them an hour, then check in the background.
+[[headers]]
+  for = "/shared/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=3600, stale-while-revalidate=86400"
+
+# Everything a page loads must come from this site: no outside fonts, scripts or trackers.
+# If a game needs something from another host, it has to be added here on purpose.
+[[headers]]
+  for = "/*"
+  [headers.values]
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "SAMEORIGIN"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"

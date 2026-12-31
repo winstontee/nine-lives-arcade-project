@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Own the School: sneak out, dodge the teacher's pet, pull the stunt</title>
+<meta name="description" content="A free cartoon stealth comedy game. Sneak out of class, dodge the teacher's pet and the vice principal, then build a chain reaction that drops 400 ping-pong balls on the pep rally. About five minutes, touch or keyboard.">
+<meta name="theme-color" content="#231a2e">
+<!-- share links need the full address: change these two if the site moves -->
+<meta property="og:url" content="https://nine-lives-arcade.netlify.app/own-the-school/">
+<meta property="og:image" content="https://nine-lives-arcade.netlify.app/own-the-school/art/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A cartoon gym full of cheering students under a banner that says We Own This School, with ping-pong balls raining down.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Own the School">
+<meta property="og:description" content="Sneak out of class, dodge the teacher's pet and pull the biggest stunt the gym has ever seen. Free, in your browser.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23ffc53d'/%3E%3Cg transform='rotate(-8 32 32)' stroke='%23231a2e' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='14' y='10' width='36' height='44' rx='4' fill='%23ff9db0'/%3E%3Cpath d='M23 33l7 8 12-17' fill='none'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" as="font" type="font/woff2" href="fonts/lilita-one-latin-400-normal.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="fonts/patrick-hand-latin-400-normal.woff2" crossorigin>
+<style>
+@font-face{font-family:"Lilita One";font-weight:400;font-display:swap;src:url(fonts/lilita-one-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Patrick Hand";font-weight:400;font-display:swap;src:url(fonts/patrick-hand-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:600;font-display:swap;src:url(fonts/nunito-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Nunito;font-weight:800;font-display:swap;src:url(fonts/nunito-latin-800-normal.woff2) format("woff2")}
+:root{color-scheme:light;--ink:#231a2e;--paper:#fff8e6;--yellow:#ffc53d;--red:#e5432d;--board:#1f5145;--line:#231a2e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+html{overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--ink);color:var(--ink);font:600 16px/1.4 Nunito,system-ui,sans-serif;overflow-x:clip}
+main{min-height:100%;height:100%;display:flex;flex-direction:column;touch-action:manipulation}
+#hud,#panel{user-select:none;-webkit-user-select:none}#panel input{user-select:text;-webkit-user-select:text}#panel:focus{outline:none}
+#hud{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;background:var(--ink);color:var(--paper);padding:8px 16px;font-size:14px;font-weight:800}
+#hud b{font:400 18px/1.1 "Lilita One",Impact,sans-serif;margin-right:auto}
+#hud [hidden]{display:none}
+#slips{display:flex;gap:4px;align-items:center}
+#slips i{width:14px;height:19px;border-radius:2px;border:2px solid #ff9db0;transform:rotate(-6deg)}
+#slips i.on{background:#ff9db0}
+#tat{display:flex;gap:8px;align-items:center}
+#tat span{display:block;width:90px;height:12px;border-radius:9px;background:#55476a;overflow:hidden}
+#tat i{display:block;height:100%;width:0;background:var(--yellow)}
+#hud button,#hud a{background:none;color:inherit;border:2px solid #7c6d92;border-radius:9px;font:inherit;min-height:44px;padding:4px 10px;cursor:pointer}
+#hud a{display:flex;align-items:center;text-decoration:none}
+#stage{flex:1 1 0;min-height:230px;position:relative;overflow:hidden;background:var(--yellow)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#stage::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 110px rgba(30,12,10,.38)}
+#panel{flex:none;background:var(--paper);border-top:5px solid var(--ink);padding:14px 16px 18px;min-height:212px;display:grid;align-content:center}
+#panel>div{width:100%;max-width:780px;margin:auto}
+h1,h2{font:400 clamp(34px,6vw,50px)/1.05 "Lilita One",Impact,sans-serif;margin:0 0 6px;text-wrap:balance}
+h2{font-size:clamp(25px,4.5vw,34px)}
+p{margin:0 0 10px;max-width:66ch}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>*{flex:1 1 150px}
+.btn{font:800 16px/1.2 Nunito,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:13px;min-height:52px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 0 var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.btn:active,.btn.down{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--red);color:#fff;font:400 21px/1.1 "Lilita One",Impact,sans-serif}
+.btn.sel{background:var(--yellow)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn small{display:block;font-weight:600;font-size:14px}
+.hold{touch-action:none;min-height:74px;font-size:19px}
+:focus-visible{outline:4px solid #2f7be0;outline-offset:2px}
+label,.lab{display:block;font-size:14px;font-weight:800;margin-bottom:4px}
+input{width:100%;font:600 16px Nunito,sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:11px;min-height:48px;padding:6px 12px}
+.pair{display:flex;gap:8px}.pair .btn{flex:1 1 auto;min-height:48px;padding:4px 10px}
+.jump{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;font-size:14px;margin-top:10px}
+.jump button{background:none;border:0;border-bottom:2px solid var(--red);font:800 14px Nunito,sans-serif;color:var(--ink);cursor:pointer;min-height:44px;padding:0}
+.sms{background:#dff0ff;border:3px solid var(--ink);border-radius:14px 14px 14px 3px;padding:8px 12px;margin:0 0 10px;min-height:48px;max-width:none}
+.sms u{text-decoration:none;opacity:.42}
+.sms progress{width:100%;height:10px;accent-color:var(--red)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.tiles .btn{padding:6px 4px;overflow-wrap:anywhere}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(102px,1fr));gap:8px;margin-bottom:10px}
+.parts .btn{padding:5px 3px;font-size:14px;min-height:50px}
+.parts small{font-size:13px}
+#bar{position:relative;height:34px;border:3px solid var(--ink);border-radius:10px;background:#fff;overflow:hidden;margin-bottom:12px}
+#bar i{position:absolute;top:0;bottom:0;background:#ffc53d}
+#bar b{position:absolute;top:0;bottom:0;width:7px;margin-left:-3px;background:var(--red)}
+.note{font-size:14px;margin:0}
+kbd{font:800 13px Nunito,sans-serif;border:2px solid currentColor;border-radius:5px;padding:0 5px}
+@media(hover:none){.keys{display:none}}
+@media(max-width:560px){#hud::after{content:'';flex-basis:100%;order:1}#tat,#slips,#score{order:2}#score{margin-left:auto}.pair .btn{font-size:15px}#panel{padding:12px 14px 14px}#hud{padding:6px 12px;gap:4px 12px}#tat span{width:64px}p{font-size:15px}}
+@media(max-height:620px){main{height:auto}#stage{flex-basis:230px}}
+/* leaderboard on the end screen: scrolls in its own box so the buttons stay in view */
+#panel>.fin{display:grid;gap:14px 28px}
+#lb{max-height:200px;max-height:clamp(160px,26svh,300px);overflow-y:auto;overscroll-behavior:contain;border-top:3px solid var(--ink);padding:10px 4px 0;font-size:15px;--arc-line:rgba(35,26,46,.3);--arc-err:#b5281b}
+#lb h3{font:400 20px/1.1 "Lilita One",Impact,sans-serif}
+#lb input,#lb form button{font-size:16px;border:3px solid var(--ink);background:#fff}#lb form button{background:var(--yellow)}
+#lb label{margin:0}#lb .note{margin-bottom:8px}
+@media(min-width:760px){#panel>.fin{max-width:960px;grid-template-columns:1.15fr 1fr;align-items:center}#lb{max-height:236px;border-top:0;border-left:3px solid var(--ink);padding:0 6px 0 20px}}
+/* a phone on its side: picture left, controls right, so both fit */
+@media(max-height:500px) and (orientation:landscape){main{height:100%;min-height:0;display:grid;grid-template:auto minmax(0,1fr)/minmax(0,1.35fr) minmax(0,1fr)}#hud{grid-column:1/-1;padding:3px 12px}#stage{min-height:0}#panel{border-top:0;border-left:5px solid var(--ink);min-height:0;overflow-y:auto;align-content:stretch;padding:10px 12px}h1,h2{font-size:28px}#panel>.fin{grid-template-columns:minmax(0,1fr)}#lb{max-height:none;border-left:0;border-top:3px solid var(--ink);padding:10px 0 0}}
+</style>
+</head>
+<body>
+<main>
+<div id="hud"><b id="ttl">Own the School</b><div id="tat" hidden><em id="tatn" style="font-style:normal"></em><span><i id="tatb"></i></span></div><div id="slips" hidden aria-label="Warnings">Warnings <i></i><i></i><i></i></div><div id="score" hidden></div><a id="all" href="../">All games</a><button id="menu" hidden>Menu</button><button id="snd" aria-pressed="true">Sound on</button></div>
+<div id="stage"><canvas id="cv" role="img" aria-label="Cartoon school scene. The status label over the teacher says whether they are busy, suspicious or watching."></canvas></div>
+<div id="panel" aria-live="off" tabindex="-1"><div><h1>Own the School</h1><p>Loading…</p><noscript><p>This game needs JavaScript. Turn it on and reload the page.</p></noscript></div></div>
+</main>
+<script src="../shared/leaderboard.js" defer></script>
+<script src="art/art.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),cv=$('#cv'),c=cv.getContext('2d'),panel=$('#panel');
+const INK='#231a2e',R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,PI=Math.PI;
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const store={get(){try{return JSON.parse(localStorage.getItem('own-school')||'{}')}catch(e){return{}}},set(o){try{localStorage.setItem('own-school',JSON.stringify({...store.get(),...o}))}catch(e){}}};
+if(!window.ART){panel.innerHTML='<div><h1>Own the School</h1><p>The game did not load. Check your connection, then reload the page.</p></div>';throw new Error('art/art.js did not load')}
+/* the "Test one task" links are for checking the game: add ?test=1 to the address */
+const TEST=new URLSearchParams(location.search).get('test')==='1';
+/* Safari before 16 has no roundRect */
+if(!c.roundRect)CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){r=Math.min(r,w/2,h/2);this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
+
+/* ---------- sound ---------- */
+let ac=null,soundOn=store.get().sound!==false;
+const wake=()=>{if(!soundOn)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume().catch(()=>{})/* iOS also uses 'interrupted' */}catch(e){}};
+function tone(f,d,type='square',v=.05,at=0,to=f){if(!ac||!soundOn)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function hiss(d,f,v=.05){if(!ac||!soundOn)return;const n=ac.sampleRate*d|0,b=ac.createBuffer(1,n,ac.sampleRate),a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=2;g.gain.value=v;s.connect(q).connect(g).connect(ac.destination);s.start()}
+const sfx={tick:()=>tone(720,.05,'triangle',.08),bad:()=>{tone(150,.13,'sawtooth',.06);tone(140,.16,'sawtooth',.06,.18)},tell:()=>tone(330,.18,'triangle',.09,0,440),caught:()=>{tone(300,.2,'square',.06);tone(200,.45,'square',.06,.2,110)},win:()=>[523,659,784,1047].forEach((f,i)=>tone(f,.18,'triangle',.1,i*.1)),ring:()=>[0,.12,.24,.5,.62,.74].forEach(t=>tone(1180,.09,'square',.04,t)),hand:()=>tone(880,.25,'triangle',.09,0,1320),bell:()=>{for(let i=0;i<9;i++)tone(1500,.09,'square',.025,i*.07)},thud:()=>hiss(.18,220,.35),buzz:()=>{tone(95,.18,'sawtooth',.05);tone(95,.18,'sawtooth',.05,.25)}};
+
+/* ---------- game data ---------- */
+const PETS={percy:{name:'Percy',hair:'#d9862b',style:'part',skin:'#ffd9b8'},prudence:{name:'Prudence',hair:'#5b2f1d',style:'braids',skin:'#e9b48c'}};
+const PLANS={
+ tuba:{item:'tuba',spd:78,sty:500,w:'Very heavy',label:'Nosebleed, then the tuba',msg:'Fake a nosebleed. Grab the tuba. Gym, five minutes.'},
+ blower:{item:'leaf blower',spd:98,sty:300,w:'Light',label:'Help the janitor, then the leaf blower',msg:'Say the janitor needs you. Bring the leaf blower. Gym, five minutes.'},
+ cart:{item:'library cart',spd:88,sty:400,w:'Heavy',label:'Return library books, then keep the cart',msg:'Offer to return library books. Keep the cart. Gym, five minutes.'}};
+const DECOYS=['nostril','lasagna','goose','grandma','soup','Geoff','pigeon','ducking','spatula','trousers','jam','moist','ferret','gravy','noodle','kazoo'];
+/* each part turns one kind of push into another */
+const PARTS={
+ dom:{n:'Textbooks',a:'Roll',b:'Topple'},
+ skate:{n:'Skateboard',a:'Topple',b:'Roll'},
+ mop:{n:'Mop on a string',a:'Topple',b:'Pull'},
+ bucket:{n:'Bucket pulley',a:'Roll',b:'Pull'},
+ fan:{n:'Desk fan',a:'Pull',b:'Blow'},
+ sail:{n:'Lunch-tray sailboat',a:'Blow',b:'Roll'},
+ tuba:{n:'Tuba',a:'Blow',b:'Pull',friend:1},
+ blower:{n:'Leaf blower',a:'Pull',b:'Blow',friend:1},
+ cart:{n:'Library cart',a:'Topple',b:'Pull',friend:1}};
+const TASKS=[
+ {t:'Send the text',who:'Mr. Grimble',goal:()=>`Tell ${S.friend} the plan. Build the message one word at a time while Mr. Grimble writes on the board. When the chalk stops, hide the phone.`,how:'Tap the correct next word. Each word in a row is worth more, but points only count once the phone is hidden.',keys:'<kbd>Space</kbd> phone up or down, <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> pick a word',
+  T:{away:[2.2,3.9],tell:.75,look:[1.2,2],fake:.15},P:{away:[2.4,4.2],tell:.5,look:[1,1.6]}},
+ {t:'Steal the hall pass',who:'Mr. Grimble',goal:()=>`Crawl to Mr. Grimble's desk, take the hall pass and get to the door. You are only safe when you are ducked behind something.`,how:()=>`Hold to sneak. You stop at each hiding spot. ${S.friend} may text you for help on the way.`,keys:'hold <kbd>→</kbd> to sneak, <kbd>←</kbd> to back up',
+  T:{away:[2,3.5],tell:.75,look:[1.1,1.9],fake:.15},P:{away:[2.2,4],tell:.5,look:[1,1.6]}},
+ {t:'Cross the hall',who:'Vice Principal Stern',goal:()=>`${S.friend} is upstairs with the ${PLANS[S.plan].item}. You are downstairs. Get both of you to the gym doors.`,how:()=>`Stern can only watch one floor at a time, so move whoever is on the other one. ${S.mood==='sleepy'?'Stern sometimes doubles back.':'Footsteps mean Stern is coming, but not to which floor.'}`,keys:()=>`hold <kbd>A</kbd> for ${esc(S.friend)}, <kbd>L</kbd> for you`,
+  T:{away:[.9,1.6],tell:.7,look:[.6,2.6],fake:0,dbl:.5},P:{away:[2.6,4.4],tell:.6,look:[1,1.6]}},
+ {t:'Pull the stunt',who:'Principal Voss',goal:()=>`Build a chain reaction that drops 400 ping-pong balls on the pep rally. The bowling ball rolls in. The net needs a pull. Fill the five gaps.`,how:()=>`Each part needs one push and gives another. Match them up${S.mood==='strict'?'. You only learn what a part gives by testing it':''}. Drop the tarp when Voss checks the door.`,keys:'<kbd>Space</kbd> tarp on or off, number keys add parts, <kbd>G</kbd> sets it off',
+  T:{away:[3.4,5.6],tell:.85,look:[1.2,2],fake:.1},P:{away:[99,99],tell:1,look:[1,1]}}];
+const BACK=[
+ {say:'Sir! SIR! They have a PHONE!',o:[
+  {n:p=>`Call ${p}'s phone`,z:.3,pts:200,fx:'ring',r:p=>`${p}'s backpack is playing the Baby Duck song. Loudly.`,t:p=>`Phone on my desk, ${p}.`},
+  {n:p=>`Cast ${p}'s screen to the projector`,z:.14,pts:500,fx:'poem',r:p=>`The board lights up with ${p}'s poem, "Ode to a Grimble."`,t:p=>`We will discuss this, ${p}.`},
+  {n:p=>`Set off ${p}'s smartwatch`,z:.3,pts:200,fx:'ring',r:p=>`It announces: "Time to remind Sir about the homework." The whole class turns around.`,t:p=>`You set an ALARM for that, ${p}?`},
+  {n:p=>`Swap your phone for a calculator`,z:.14,pts:500,fx:'calc',r:p=>`${p} grabs the evidence and holds it up high. It is a calculator.`,t:p=>`That is a calculator, ${p}.`}]},
+ {say:'Sir! They are OUT of their SEAT!',o:[
+  {n:p=>`Slide into ${p}'s empty chair`,z:.28,pts:200,fx:'seat',r:p=>`Exactly one person in this room is standing. It is ${p}.`,t:p=>`Out of your seat again, ${p}?`},
+  {n:p=>`Tape an old hall pass to ${p}'s back`,z:.13,pts:500,fx:'pass',r:p=>`${p} turns around to point at you. Everyone can read the tape.`,t:p=>`So YOU took my hall pass.`},
+  {n:p=>`Say you dropped a pencil`,z:.28,pts:200,fx:'none',r:p=>`You hold up a pencil. The only one shouting is ${p}.`,t:p=>`Indoor voice, ${p}.`},
+  {n:p=>`Wake the kid who is asleep`,z:.13,pts:500,fx:'none',r:p=>`They sit up and yell "PRESENT!" Mr. Grimble blames the nearest noise, which is ${p}.`,t:p=>`Now look what you did, ${p}.`}]},
+ {say:'VP Stern! No PASSES! Two of them!',o:[
+  {n:p=>`Ask to see ${p}'s pass`,z:.26,pts:200,fx:'pass',r:p=>`Hall monitors need a pass too. ${p} wrote that rule.`,t:p=>`Well, ${p}? Where is yours?`},
+  {n:p=>`Pop open ${p}'s locker`,z:.12,pts:500,fx:'locker',r:p=>`Forty-three missing hall passes slide out, filed by date.`,t:p=>`My office, ${p}. Now.`},
+  {n:p=>`Line up behind ${p}`,z:.26,pts:200,fx:'none',r:p=>`Two students in a line with a hall monitor in front. It looks very official.`,t:p=>`You approved this trip, ${p}?`},
+  {n:p=>`Play ${p}'s hall monitor song on the PA`,z:.12,pts:500,fx:'song',r:p=>`${p} wrote it. ${p} sang it. There are nine verses.`,t:p=>`Turn that OFF, ${p}.`}]},
+ {say:'Principal Voss! They built a MACHINE!',o:[
+  {n:p=>`Hand ${p} the remote`,z:.26,pts:200,fx:'remote',r:p=>`"Hold this a second?" ${p} loves being given responsibility.`,t:p=>`${p}, what does that button do?`},
+  {n:p=>`Sign the banner "Love, ${p}"`,z:.12,pts:500,fx:'banner',r:p=>`It is on the banner now, in very nice lettering.`,t:p=>`${p}? You did all this?`},
+  {n:p=>`Put the hard hat on ${p}`,z:.26,pts:200,fx:'hat',r:p=>`Now one person here looks like they are in charge.`,t:p=>`You are in charge of this, ${p}?`},
+  {n:p=>`Hand over plans signed "${p}"`,z:.12,pts:500,fx:'plans',r:p=>`${p} checks the spelling and nods. That was a mistake.`,t:p=>`These are YOUR plans, ${p}?`}]}];
+const BUST=[['Is that a phone I see?','Eyes up here.','Texting? In MY paperclip unit?'],['Why are you on the floor?','Seat. Now.','Lost something down there?'],['You. Freeze.','Where is your pass?','No running. No sneaking.'],['What is all this?','Is that a bowling ball?','Explain the tarp.']];
+
+/* teacher's mood scales every timing in one place */
+const MOODS={sleepy:{n:'Sleepy',away:1.25,tell:1.35,look:.85,grace:.4,pet:.7,zone:1.3},normal:{n:'Normal',away:1,tell:1,look:1,grace:.25,pet:1,zone:1},strict:{n:'Strict',away:.8,tell:.75,look:1.15,grace:.18,pet:1.3,zone:.8}};
+const mood=()=>MOODS[S.mood],scaled=T=>({...T,away:T.away.map(v=>v*mood().away),tell:T.tell*mood().tell,look:T.look.map(v=>v*mood().look)});
+/* ---------- state ---------- */
+const saved=store.get();
+const S={mode:'title',lv:0,score:0,strikes:0,tattle:0,friend:saved.friend||'Jess',pet:PETS[saved.pet]?saved.pet:'percy',mood:MOODS[saved.mood]?saved.mood:'normal',lastB:{},plan:'tuba',friendOK:null,unl:saved.unl||0,totalStrikes:0,flips:0,time:0,clock:0,says:[],puffs:[],balls:[]};
+window.ownSchool={S,PARTS,TASKS,MOODS,PATH:null};
+const pet=()=>PETS[S.pet].name;
+
+/* a watcher is busy, then gives a warning, then looks */
+const watcher=cfg=>({cfg,st:'away',t:cfg.away[1],el:0,floor:0,run:0,out:false});
+function stepWatch(w,dt,onChange){w.el+=dt;w.t-=dt;if(w.t>0)return;
+ if(w.st==='away'){w.st='tell';w.t=w.cfg.tell;const f=Math.random()<.5?0:1;if(f===w.floor){if(++w.run>1){w.floor=1-f;w.run=0}}else{w.floor=f;w.run=0}}
+ else if(w.st==='tell'){if(Math.random()<(w.cfg.fake||0)){w.st='away';w.t=R(...w.cfg.away)*.7}else{w.st='look';w.t=R(...w.cfg.look)}}
+ else if(Math.random()<(w.cfg.dbl||0)){w.st='tell';w.t=w.cfg.tell;w.floor=1-w.floor;w.run=0}
+ else{w.st='away';w.t=R(...w.cfg.away)}
+ w.el=0;onChange&&onChange(w)}
+const provoke=w=>{if(w.st==='away')w.t=Math.min(w.t,.15)};
+function say(x,y,text,d=2.4,col='#fff'){S.says=S.says.filter(q=>Math.abs(q.x-x)>40||Math.abs(q.y-y)>40);S.says.push({x,y,text,t:d,col})}
+function puff(x,y,n=8,col='#fff'){for(let i=0;i<n;i++)S.puffs.push({x,y,vx:R(-120,120),vy:R(-150,20),t:R(.4,.8),r:R(5,13),col})}
+
+/* ---------- level setup ---------- */
+const PATH=[[400,612],[252,532],[90,514],[140,424],[425,522],[600,540],[730,488],[756,352]];ownSchool.PATH=PATH;
+const LANES=[[95,232,352,500,632,742],[95,268,398,545,664,742]];
+function startLevel(){
+ const T=TASKS[S.lv];Object.assign(S,{mode:'play',strikes:0,tattle:0,time:0,says:[],puffs:[],balls:[],bdone:false,busy:0,up:false,flash:0,fx:null});
+ S.T=watcher(scaled(T.T));S.P=watcher(T.P);
+ if(S.lv===0){S.words=null;S.wi=0;S.send=0;S.strk=0;S.pot=0}
+ if(S.lv===1){S.leg=0;S.p=0;S.mv=0;S.pass=false;S.sms=null;S.smsT=0;S.friendOK=null}
+ if(S.lv===2){const a=S.friendOK===false?0:1;S.L=[{i:a,x:LANES[0][a],mv:0},{i:0,x:LANES[1][0],mv:0}]}
+ if(S.lv===3){S.slots=[null,null,null,null,null];S.job=null;S.run=null;S.bad=-1;S.fin=0;S.tray=['dom','skate','mop','bucket','fan','sail',S.plan];S.tests=0;S.known=new Set();S.took=null;
+  if(S.mood!=='sleepy'){S.took=pick(S.tray.filter(q=>q!==S.plan&&solve(S.tray.filter(z=>z!==q)).some(a=>a.includes(S.plan))&&(S.mood==='normal'||solve(S.tray.filter(z=>z!==q)).every(a=>a.includes(S.plan)))));S.tray=S.tray.filter(q=>q!==S.took);say(400,250,`${pet()} confiscated the ${PARTS[S.took].n.toLowerCase()}.`,4,'#fff1b8')}}
+ hud();playPanel();
+}
+const progress=()=>S.lv===0?(S.words?(S.wi+S.send)/(S.words.length+1):0):S.lv===1?(S.leg+S.p)/(PATH.length-1):S.lv===2?(S.L[0].x+S.L[1].x-190)/1294:0;
+const hidden=l=>LANES[l].some(x=>Math.abs(x-S.L[l].x)<3);
+/* is the player visibly up to something? */
+function exposed(floor){
+ if(S.lv===0||S.lv===3)return S.up;
+ if(S.lv===1)return S.p>0;
+ return !hidden(floor)}
+
+/* ---------- update ---------- */
+let scratch=0;
+function update(dt){
+ S.clock+=dt;
+ S.says=S.says.filter(q=>(q.t-=dt)>0);
+ S.puffs=S.puffs.filter(q=>{q.t-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=200*dt;return q.t>0});
+ S.flash=Math.max(0,(S.flash||0)-dt);
+ if(S.mode==='play')play(dt);
+ else if(S.mode==='caught'){if((S.busy-=dt)<=0){if(S.strikes>=3)fail();else{S.mode='play';S.T=watcher(scaled(TASKS[S.lv].T));S.T.t=R(1.4,2.2);playPanel()}}}
+ else if(S.mode==='choose'){if((S.busy-=dt)<=0)chooseBack(0)}
+ else if(S.mode==='timing')timing(dt);
+ else if(S.mode==='backwin'){if((S.busy-=dt)<=0){S.fx=S.lv===3?S.fx:null;S.mode='play';S.T=watcher(scaled(TASKS[S.lv].T));S.T.t=2.6;if(S.lv===3){launch()}else playPanel()}}
+ else if(S.mode==='run')runMachine(dt);
+ else if(S.mode==='finale')finale(dt);
+ else if(S.mode==='title'){S.T=S.T||watcher(TASKS[0].T);stepWatch(S.T,dt)}
+}
+function play(dt){
+ S.time+=dt;
+ stepWatch(S.T,dt,w=>{if(w.st==='tell')sfx.tell();if(w.st!=='away'||S.lv===0||S.lv===3)liveButtons()});
+ if(!S.P.out)stepWatch(S.P,dt);
+ if(S.lv<2&&S.T.st==='away'&&(scratch-=dt)<0){hiss(.08,R(2600,4200),.035);scratch=R(.12,.32)}
+ if(S.lv===0){
+  if(S.up&&S.words&&S.wi>=S.words.length){S.send+=dt/2.4;const g=$('#sendp');if(g)g.value=S.send;if(S.send>=1)return done()}
+ }
+ if(S.lv===1){
+  const d=S.mv;if(d){const a=PATH[S.leg],b=PATH[S.leg+1],len=Math.hypot(b[0]-a[0],b[1]-a[1]);
+   if(d>0||S.p>0){S.p+=d*118*dt/len;if(S.p>=1){S.leg++;S.p=0;S.mv=0;tone(200,.06,'sine',.1);if(S.leg===3&&!S.pass){S.pass=true;sfx.win();say(150,300,'Got the hall pass',1.8)}if(S.leg===PATH.length-1)return done()}else if(S.p<=0){S.p=0;S.mv=0}}}
+  if(S.leg>=1&&S.friendOK===null&&!S.sms&&S.p===0){S.sms=1;S.smsT=14;sfx.buzz();smsCard()}
+  if(S.sms===1&&(S.smsT-=dt)<=0)reply(false,true);
+ }
+ if(S.lv===2){
+  S.L.forEach((q,l)=>{if(!q.mv||q.i>=5)return;q.x+=(l?118:PLANS[S.plan].spd)*dt;if(q.x>=LANES[l][q.i+1]){q.i++;q.x=LANES[l][q.i];q.mv=0;tone(200+l*60,.06,'sine',.1)}});
+  if(S.L.every(q=>q.i>=5))return done();
+ }
+ if(S.lv===3&&S.job){if(!S.up){S.job=null;partButtons()}else if((S.job.t+=dt)>=.85){S.slots[S.job.s]=S.job.k;puff(180+S.job.s*110,430,6,'#f3e6cc');sfx.thud();S.job=null;S.bad=-1;partButtons()}}
+ /* the adult */
+ if(S.T.st==='look'&&S.T.el>mood().grace&&exposed(S.T.floor))return caught();
+ /* the pet */
+ if(!S.P.out&&S.P.st==='look'&&S.P.el>.15&&exposed(S.P.floor)){S.tattle+=58*mood().pet*dt}
+ if(!S.P.out&&S.lv<3&&(S.tattle>=100||(!S.bdone&&((S.lv!==1&&progress()>.6)||(S.lv===1&&S.leg>=5&&S.p===0)))))return tattle();
+ $('#tatb').style.width=clamp(S.tattle,0,100)+'%';
+}
+function caught(line){
+ S.strikes++;S.totalStrikes++;S.mode='caught';S.busy=1.9;S.flash=.35;sfx.caught();
+ const h=boss();say(h[0],h[1],line||pick(BUST[S.lv]),2.2,'#ffe1dc');
+ if(S.lv===1){S.p=0;S.mv=0}
+ if(S.lv===2)S.L.forEach((q,l)=>{q.x=LANES[l][q.i];q.mv=0});
+ if(S.lv===3)S.job=null;
+ S.up=false;S.lost=S.lv===0?S.pot:0;S.pot=0;S.strk=0;hud();
+ panel.innerHTML=`<div><h2>${S.strikes<3?`Warning ${S.strikes} of 3`:'That is three'}</h2><p>${S.strikes<3?'Look innocent for a second.'+(S.lost?` You lost ${S.lost} unsaved points.`:''):'Detention.'}</p></div>`}
+const boss=()=>S.lv<2?[512,120]:S.lv===2?[70,S.T.floor?345:75]:[150,185];
+
+/* ---------- the pet tells on you ---------- */
+function petPos(){return S.lv<2?[600,250]:S.lv===2?[S.P.floor?470:426,S.P.floor?385:112]:[640,300]}
+function tattle(){
+ if(S.lv===0)bank();
+ S.mode='choose';S.busy=10;S.up=false;S.mv=0;S.bdone=true;S.tattle=100;$('#tatb').style.width='100%';if(S.L)S.L.forEach(q=>q.mv=0);
+ sfx.hand();const b=BACK[S.lv],p=petPos(),u=S.lastB[S.lv]||[-1,-1];S.opts=[0,1].map(i=>u[i]<0?pick([i,i+2]):u[i]<2?i+2:i);S.lastB[S.lv]=[...S.opts];say(p[0],p[1],b.say,5,'#fff1b8');
+ panel.innerHTML=`<div><h2>${pet()} is telling on you</h2><p>Pick how this backfires. The riskier one is harder to time.</p><div class="row">${S.opts.map(q=>b.o[q]).map((o,i)=>`<button class="btn${i?'':' sel'}" data-a="back" data-v="${i}">${o.n(pet())}<small>${i?'Tricky':'Safer'}, ${o.pts} points</small></button>`).join('')}</div></div>`}
+function chooseBack(i){if(S.mode!=='choose')return;
+ const q=BACK[S.lv].o[S.opts[i]],o={...q,z:q.z*mood().zone};S.opt=o;S.mode='timing';S.ndl=0;S.nt=0;S.z=R(.3,.94-o.z);sfx.tick();
+ panel.innerHTML=`<div><h2>${o.n(pet())}</h2><div id="bar"><i style="left:${S.z*100}%;width:${o.z*100}%"></i><b id="nd"></b></div><div class="row"><button class="btn go" data-a="hit">Now!</button></div><p class="note" style="margin-top:10px">Tap when the red line is inside the yellow.<span class="keys"> Or press <kbd>Space</kbd>.</span></p></div>`}
+function timing(dt){S.nt+=dt/1.15;const k=S.nt%2;S.ndl=k<1?k:2-k;const n=$('#nd');if(n)n.style.left=S.ndl*100+'%';if(S.nt>6)hit(true)}
+function hit(miss){if(S.mode!=='timing')return;
+ const o=S.opt,ok=!miss&&S.ndl>=S.z-.012&&S.ndl<=S.z+o.z+.012;S.says=[];S.tattle=0;$('#tatb').style.width='0';
+ if(ok){S.P.out=true;S.flips++;S.score+=o.pts;S.fx=o.fx;S.mode='backwin';S.busy=3.6;hud();
+  if(o.fx==='ring'||o.fx==='song')sfx.ring();else sfx.win();const b=boss();say(b[0],b[1],o.t(pet()),3.6,'#ffe1dc');
+  panel.innerHTML=`<div><h2>It backfired on ${pet()}</h2><p>${o.r(pet())}</p><p class="note">+${o.pts} points. ${S.lv<3?`${pet()} is out of your way for this task.`:'And now, the button.'}</p></div>`}
+ else{S.T.floor=S.lv===2?S.P.floor:0;caught(pick([`Thank you, ${pet()}.`,`Good eyes, ${pet()}.`]));S.T.st='look'}}
+
+/* ---------- finishing ---------- */
+function done(){if(S.lv===0)bank();S.mode='done';S.says=[];sfx.win();
+ const speed=Math.max(0,Math.round((75-S.time)*4)),clean=(3-S.strikes)*100,sum=500+speed+clean;S.score+=sum;
+ S.unl=Math.max(S.unl,S.lv+1);store.set({unl:S.unl});hud();
+ const story=[`${S.friend} replies: "omg. ok. on it."`,S.friendOK===false?`You are in the hall. ${S.friend} got out late and starts further back.`:`You are in the hall, pass in hand. ${S.friend} got out too.`,`Two students, one ${PLANS[S.plan].item} and an unlocked gym.`][S.lv];
+ panel.innerHTML=`<div><h2>${['Message sent','You are out','You both made it'][S.lv]}</h2><p>${esc(story)}</p><p class="note" style="margin-bottom:12px">${sum} points: 500 for the task, ${clean} for ${S.strikes?S.strikes+(S.strikes>1?' warnings':' warning'):'a clean run'}, ${speed} for speed.</p><div class="row"><button class="btn go" data-a="next">Next: ${TASKS[S.lv+1].t}</button><button class="btn" data-a="retry">Play this one again</button></div></div>`;focusPanel()}
+function fail(){S.mode='fail';hud();panel.innerHTML=`<div><h2>Detention</h2><p>Three warnings. You spend the afternoon scraping gum off desks while ${pet()} supervises.</p><div class="row"><button class="btn go" data-a="retry">Try again</button><button class="btn" data-a="menu">Menu</button></div></div>`;focusPanel()}
+function brief(again){if(again){S.score=S.base.s;S.flips=S.base.f}else S.base={s:S.score,f:S.flips};S.mode='brief';S.says=[];S.puffs=[];S.balls=[];const T=TASKS[S.lv],f=x=>typeof x==='function'?x():x;
+ S.T=watcher(T.T);S.P=watcher(T.P);S.fx=null;S.up=false;S.leg=0;S.p=0;S.pass=false;S.L=LANES.map(a=>({i:0,x:a[0],mv:0}));S.slots=[null,null,null,null,null];S.run=null;S.job=null;S.fin=0;S.strikes=0;S.tattle=0;hud();
+ panel.innerHTML=`<div><h2>${T.t}</h2><p>${esc(f(T.goal))}</p><p>${esc(f(T.how))}${S.lv<3?` If ${pet()} sees you, the tattle meter fills.`:''}</p><p class="note keys" style="margin-bottom:12px">Keys: ${f(T.keys)}</p><div class="row"><button class="btn go" data-a="begin" data-need="${NEED[S.lv]}" data-t="Start">Start</button></div></div>`;waitButtons()}
+function title(){Object.assign(S,{mode:'title',lv:0,score:0,totalStrikes:0,flips:0,says:[],puffs:[],balls:[],fx:null,up:true,strikes:0,friendOK:null,full:false});S.T=watcher(TASKS[0].T);S.P=watcher(TASKS[0].P);hud();
+ panel.innerHTML=`<div><h1>Own the School</h1><p>Get out of class without getting caught, and make the teacher's pet regret telling.</p>
+ <div class="row"><div><label for="friend">Friend in the other class</label><input id="friend" maxlength="12" autocomplete="off" value="${esc(S.friend)}"></div><div><span class="lab">Teacher's pet</span><div class="pair">${Object.keys(PETS).map(k=>`<button class="btn${S.pet===k?' sel':''}" data-a="pet" data-v="${k}" aria-pressed="${S.pet===k}">${PETS[k].name}</button>`).join('')}</div></div><div style="flex-basis:250px"><span class="lab">Teachers' mood</span><div class="pair">${Object.keys(MOODS).map(k=>`<button class="btn${S.mood===k?' sel':''}" data-a="mood" data-v="${k}" aria-pressed="${S.mood===k}">${MOODS[k].n}</button>`).join('')}</div></div><button class="btn go" data-a="start" data-need="2" data-t="Go to class">Go to class</button></div>${TEST?`<div class="jump"><span>Test one task:</span>${TASKS.map((t,i)=>`<button data-a="jump" data-v="${i}">${t.t}</button>`).join('')}</div>`:''}</div>`;waitButtons()}
+/* S.full is true only for a run that began at task 1. It is used up here, so replaying the last task cannot save again. */
+function end(){S.mode='end';const full=S.full;S.full=false;const best=Math.max(store.get().best||0,S.score);store.set({best});hud();
+ const g=S.totalStrikes===0&&S.flips===4?'A+':S.totalStrikes<3?'A':S.totalStrikes<6?'B':'C, for "caught"';
+ panel.innerHTML=`<div class="fin"><div><h2>You own the school</h2><p>${pet()} is still finding ping-pong balls. You and ${esc(S.friend)} were never here.</p><p>${S.score} points. Grade: ${g}. Backfires: ${S.flips} of 4. Best score: ${best}.</p><div class="row"><button class="btn go" data-a="menu">Play again</button><button class="btn" data-a="retry">Build a different machine</button></div></div><div id="lb" hidden></div></div>`;focusPanel();
+ if(window.Arcade){const lb=$('#lb'),b=document.createElement('div');lb.hidden=false;if(!full){const n=document.createElement('p');n.className='note';n.textContent='Only a full run, from task 1 to task 4, can be saved.';lb.append(n)}lb.append(b);Arcade.board(b,{game:'school',title:'Own the School',...(full?{score:S.score}:{})})}}
+/* rebuilding the panel drops keyboard focus, so put it back at the top of the new panel */
+function focusPanel(){if(document.activeElement===document.body)panel.focus({preventScroll:true})}
+
+/* ---------- control panels ---------- */
+function hud(){const on=!['title'].includes(S.mode);$('#ttl').textContent=on?TASKS[S.lv].t:'Period 3';$('#tat').hidden=!on||S.lv===3;$('#tatn').textContent=pet();$('#tatb').style.width=clamp(S.tattle,0,100)+'%';$('#slips').hidden=!on;$('#score').hidden=!on;$('#menu').hidden=!on;$('#all').hidden=on;$('#score').textContent=S.score+' pts';document.querySelectorAll('#slips i').forEach((e,i)=>e.className=i<S.strikes?'on':'');$('#snd').textContent=soundOn?'Sound on':'Sound off';$('#snd').setAttribute('aria-pressed',soundOn)}
+function playPanel(){
+ if(S.lv===0){
+  if(!S.words){S.T.t=99;S.P.t=99;panel.innerHTML=`<div><h2>What's the plan?</h2><p>${esc(S.friend)} brings what you ask for. It goes in your final stunt, but heavy things are slow to carry.</p><div class="row">${Object.keys(PLANS).map(k=>`<button class="btn" data-a="plan" data-v="${k}">${PLANS[k].label}<small>${PLANS[k].w}, ${PLANS[k].sty} style points</small></button>`).join('')}</div></div>`;return}
+  panel.innerHTML=`<div><p class="sms" id="msg"></p><div class="tiles" id="tiles">${[0,1,2].map(i=>`<button class="btn" data-a="word" data-v="${i}"></button>`).join('')}</div><div class="row"><button class="btn go" id="tog" data-a="tog"></button></div></div>`;drawMsg()}
+ if(S.lv===1){panel.innerHTML=`<div><div id="smsbox"></div><div class="row"><button class="btn hold" data-h="-1" style="flex-grow:.5">Back up</button><button class="btn go hold" data-h="1">Hold to sneak</button></div></div>`;smsCard()}
+ if(S.lv===2)panel.innerHTML=`<div><div class="row"><button class="btn hold" data-l="0" style="background:#7fd6cf">Hold to move ${esc(S.friend)}<small>Upstairs</small></button><button class="btn hold" data-l="1" style="background:#ff9a86">Hold to move you<small>Downstairs</small></button></div><p class="note" style="margin-top:12px">Both can move at once when Stern is on the stairs.</p></div>`;
+ if(S.lv===3){panel.innerHTML=`<div><div class="parts">${S.tray.map(k=>`<button class="btn" data-a="part" data-v="${k}">${PARTS[k].n}<small>${PARTS[k].a} → <span data-g="${k}">${gives(k)}</span></small></button>`).join('')}</div><div class="row"><button class="btn" id="tog" data-a="tog"></button><button class="btn go" id="fire" data-a="fire">Set it off</button></div></div>`;partButtons()}
+ liveButtons()}
+function liveButtons(){const b=$('#tog');if(!b||S.mode!=='play')return;const warn=S.T.st!=='away'&&S.up;
+ b.textContent=S.lv===0?(S.up?(warn?'Hide it!':'Hide the phone')+(S.pot?` Keep ${S.pot} pts`:''):'Phone up'):(S.up?(warn?'Tarp! Now!':'Throw the tarp on'):'Pull the tarp off');
+ b.style.background=S.up?(warn?'':'#ffc53d'):'';b.style.color=S.up&&!warn?INK:'';
+ document.querySelectorAll('#tiles .btn').forEach(e=>e.disabled=!S.up||S.wi>=S.words.length)}
+function drawMsg(){const m=$('#msg');if(!m)return;m.innerHTML=S.words.slice(0,S.wi).map(esc).join(' ')+' <u>'+S.words.slice(S.wi).map(esc).join(' ')+'</u>'+(S.wi>=S.words.length?`<br>Sending. Keep the phone up. <progress id="sendp" max="1" value="${S.send}"></progress>`:'');
+ if(S.wi<S.words.length){const w=S.words[S.wi],d=[...DECOYS].sort(()=>Math.random()-.5).slice(0,2);S.tiles=[w,...d].sort(()=>Math.random()-.5);document.querySelectorAll('#tiles .btn').forEach((e,i)=>e.textContent=S.tiles[i])}else document.querySelectorAll('#tiles .btn').forEach(e=>e.textContent='…');liveButtons()}
+function bank(){if(S.pot){S.score+=S.pot;say(400,430,`+${S.pot}`,1.1,'#fff1b8');tone(880,.12,'triangle',.08);hud()}S.pot=0;S.strk=0}
+function word(i){if(S.mode!=='play'||S.lv||!S.up||!S.words||S.wi>=S.words.length)return;
+ if(S.tiles[i]===S.words[S.wi]){S.wi++;S.strk++;S.pot+=S.strk*10;tone(560+S.strk*70,.06,'triangle',.08);drawMsg()}else{S.strk=0;S.pot=0;sfx.buzz();provoke(S.T);S.tattle+=14;say(480,470,`"${S.tiles[i]}"? BZZZT`,1.2);drawMsg()}}
+function smsCard(){const b=$('#smsbox');if(!b)return;if(S.sms!==1){b.innerHTML='';return}
+ const it=PLANS[S.plan].item;b.innerHTML=`<p class="sms"><strong>${esc(S.friend)}:</strong> my teacher wants to know why I'm leaving with a ${it}. QUICK</p><div class="row" style="margin-bottom:10px"><button class="btn" data-a="reply" data-v="1">"It's for the pep rally."</button><button class="btn" data-a="reply" data-v="0">"What ${it}?"</button></div>`}
+function reply(ok,late){if(S.sms!==1)return;S.sms=2;S.friendOK=ok;ok?sfx.tick():sfx.bad();say(...(S.leg<5?[400,520]:[300,520]),ok?`${S.friend}: it WORKED`:late?`${S.friend}: never mind. ugh`:`${S.friend}: that made it worse`,2.2,'#dff0ff');smsCard()}
+function toggle(){if(S.mode!=='play'||(S.lv!==0&&S.lv!==3)||(S.lv===0&&!S.words))return;S.up=!S.up;if(S.lv===0&&!S.up)bank();tone(S.up?420:260,.07,'triangle',.08);liveButtons();if(S.lv===3)partButtons()}
+function part(k){if(S.mode!=='play'||S.lv!==3||!S.up||S.job)return;const at=S.slots.indexOf(k);if(at>=0){S.slots[at]=null;S.bad=-1;sfx.tick();partButtons();return}
+ const s=S.slots.indexOf(null);if(s<0)return;S.job={k,s,t:0};sfx.tick();partButtons()}
+function partButtons(){document.querySelectorAll('[data-a=part]').forEach(b=>{const k=b.dataset.v,on=S.slots.includes(k)||(S.job&&S.job.k===k);b.classList.toggle('sel',!!on);b.setAttribute('aria-pressed',!!on);b.disabled=!S.up});const f=$('#fire');if(f)f.disabled=S.slots.includes(null)||!S.up}
+
+/* ---------- the machine ---------- */
+const firstBad=sl=>{let g='Roll';for(let i=0;i<5;i++){if(PARTS[sl[i]].a!==g)return i;g=PARTS[sl[i]].b}return g==='Pull'?-1:5};ownSchool.firstBad=firstBad;
+function solve(tray){const out=[];(function go(a){if(a.length===5){if(firstBad(a)<0)out.push(a);return}for(const q of tray)if(!a.includes(q))go([...a,q])})([]);return out}ownSchool.solve=solve;
+const gives=q=>S.mood==='strict'&&!S.known.has(q)?'?':PARTS[q].b;
+function fire(){if(S.mode!=='play'||S.lv!==3||S.slots.includes(null)||!S.up)return;
+ if(firstBad(S.slots)<0&&!S.P.out){tattle();S.up=true;return}launch()}
+function launch(){S.mode='run';S.up=true;S.bad=firstBad(S.slots);S.tests++;S.run=0;S.lastSt=-1;panel.innerHTML='<div><h2>Here it goes</h2><p>The bowling ball is loose.</p></div>'}
+const STEP=.95;
+function runMachine(dt){S.run+=dt;const st=Math.floor(S.run/STEP);
+ if(st!==S.lastSt){S.lastSt=st;if(st>=1&&st<=6){const g=st===1?'Roll':PARTS[S.slots[st-2]].b;
+   if(S.bad===st-1){const need=st===6?'Pull':PARTS[S.slots[st-1]].a,nm=st===6?'The net':PARTS[S.slots[st-1]].n;S.mode='play';S.run=null;S.up=true;sfx.bad();puff(70+st*110,390,12,'#ffc53d');S.T=watcher(scaled(TASKS[3].T));S.T.t=1.1*mood().tell;playPanel();say(70+st*110,330,`${nm} needs a ${need.toLowerCase()}, got a ${g.toLowerCase()}`,4.5,'#ffe1dc');return}
+   if(st<6)S.known.add(S.slots[st-1]);st<6&&PARTS[S.slots[st-1]].b==='Blow'?hiss(.6,700,.2):sfx.thud();if(st<6)panel.querySelector('p').textContent=PARTS[S.slots[st-1]].n+'.'}
+  else sfx.thud()}
+ if(S.run>STEP*7){S.mode='finale';S.fin=0;if(S.slots.includes(S.plan)){S.score+=PLANS[S.plan].sty;S.styl=true}else S.styl=false;S.first=S.tests===1;if(S.first)S.score+=300;S.score+=500+(3-S.strikes)*100;hud();sfx.bell();S.flash=.2;
+  panel.innerHTML=`<div><h2>400 ping-pong balls</h2><p>${S.styl?`And the ${PLANS[S.plan].item} worked. ${PLANS[S.plan].sty} style points.`:`The ${PLANS[S.plan].item} never got its moment. There are ${PLANS[S.plan].sty} style points in using it.`}${S.first?' It worked on the first try, for 300 more.':''}</p></div>`}}
+function finale(dt){S.fin+=dt;const max=calm?150:400;
+ if(S.fin<3.6)for(let i=0;i<4&&S.balls.length<max;i++)S.balls.push({x:R(640,830),y:R(60,130),vx:R(-120,45),vy:R(0,80),r:R(7,10),col:pick(['#fff','#ff8a3c','#fff','#ffc53d']),g:R(470,740)});
+ S.balls.forEach(b=>{b.vy+=620*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.y>b.g){b.y=b.g;b.vy*=-.55;b.vx*=.93;if(Math.abs(b.vy)<30)b.vy=0}});
+ if(S.fin<3.5&&Math.random()<.4)tone(R(900,1700),.03,'triangle',.05);
+ if(S.fin>1&&!S.shout){S.shout=true;say(150,185,`${pet().toUpperCase()}!`,3.5,'#ffe1dc')}
+ if(S.fin>6){S.shout=false;end()}}
+
+/* ---------- drawing kit ---------- */
+let k=1,VL=0,VR=800,VT=0,VB=600;
+const st=(w=4)=>{c.lineWidth=w;c.strokeStyle=INK;c.stroke()};
+const rr=(x,y,w,h,r,f,l=4)=>{c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=f;c.fill();if(l)st(l)};
+const ci=(x,y,r,f,l=4)=>{c.beginPath();c.arc(x,y,r,0,7);c.fillStyle=f;c.fill();if(l)st(l)};
+const poly=(p,f,l=4)=>{c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=f;c.fill();if(l)st(l)};
+const ln=(x1,y1,x2,y2,col=INK,w=4)=>{c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.lineWidth=w;c.strokeStyle=col;c.stroke()};
+const fs=n=>Math.max(n,14/k);
+const tx=(s,x,y,n,col=INK,f='Patrick Hand',al='center')=>{c.font=`${n}px "${f}",sans-serif`;c.textAlign=al;c.textBaseline='middle';c.fillStyle=col;c.fillText(s,x,y)};
+const at=(x,y,s,fn,rot=0)=>{c.save();c.translate(x,y);c.rotate(rot);c.scale(s,s);fn();c.restore()};
+
+/* ---------- rendered art: made in Blender, described by art/art.js ---------- */
+const IMG={},ORDER=[['class-bg',ART.bg.class[0]],['classroom',ART.sheet.classroom],['hall0-bg',ART.bg.hall0[0]],['hall1-bg',ART.bg.hall1[0]],['hall',ART.sheet.hall],['gym-bg',ART.bg.gym[0]],['gym',ART.sheet.gym]];
+const NEED=[2,2,7,7],have=n=>ORDER.slice(0,n).every(([q])=>IMG[q]),share=n=>{let a=0,b=0;ORDER.slice(0,n).forEach(([q,u])=>{b+=ART.size[u];if(IMG[q])a+=ART.size[u]});return Math.round(a/b*100)};
+function waitButtons(){document.querySelectorAll('[data-need]').forEach(b=>{const n=+b.dataset.need,ok=have(n);b.disabled=!ok&&!artErr;b.textContent=ok?b.dataset.t:artErr?'Art did not load. Try again':`Loading ${share(n)}%`})}
+let artErr=false;
+async function loadArt(){artErr=false;waitButtons();for(const [q,u] of ORDER){if(IMG[q])continue;await new Promise(done=>{let tries=0;const go=()=>{const i=new Image();i.onload=()=>{IMG[q]=i;done()};i.onerror=()=>{if(++tries<3)setTimeout(go,600*tries);else{artErr=true;done()}};i.src=u};go()});waitButtons();if(artErr)return}}
+loadArt();
+/* draw one sprite: at its own rendered spot, or moved so its anchor lands on x,y */
+function im(n,x,y,s=1,flip=false,alpha=1){const a=ART.s[n],g=a&&IMG[a[0]];if(!g)return;const [,sx,sy,sw,sh,ox,oy,d,ax,ay]=a;c.save();c.translate(x??ax,y??ay);c.scale(flip?-s:s,s);if(alpha<1)c.globalAlpha=alpha;c.drawImage(g,sx,sy,sw,sh,ox,oy,sw/d,sh/d);c.restore()}
+function back(n){const b=ART.bg[n],g=IMG[n+'-bg'];if(!g)return;const r=b[1];c.drawImage(g,r[0],r[1],r[2]-r[0],r[3]-r[1])}
+const fr=(rate,n)=>Math.floor(S.clock*(calm?rate*.6:rate))%n;
+function tag(x,y,s,bg,col='#fff'){const n=fs(19);c.font=`${n}px "Lilita One",sans-serif`;const w=c.measureText(s).width+22;x=clamp(x,VL+w/2+6,VR-w/2-6);rr(x-w/2,y-n*.8,w,n*1.6,n*.8,bg,3);tx(s,x,y+1,n,col,'Lilita One')}
+function chip(s,x,y,bg='rgba(35,26,46,.82)'){const n=fs(16);c.font=`${n}px "Lilita One",sans-serif`;const w=c.measureText(s).width+n*.8;x=clamp(x,VL+w/2+5,VR-w/2-5);rr(x-w/2,y-n*.68,w,n*1.36,n*.4,bg,0);tx(s,x,y+1,n,'#fff','Lilita One')}
+const WT={away:['#1f5145'],tell:['#ffc53d',INK],look:['#e5432d']};
+function drawSays(){S.says.forEach(q=>{const n=fs(22);c.font=`${n}px "Patrick Hand",sans-serif`;const max=Math.min(290,VR-VL-50),L=[];let l='';q.text.split(' ').forEach(w=>{if(l&&c.measureText(l+' '+w).width>max){L.push(l);l=w}else l=l?l+' '+w:w});L.push(l);
+ const w=Math.max(...L.map(z=>c.measureText(z).width))+30,h=L.length*n*1.1+18,x=clamp(q.x,VL+w/2+8,VR-w/2-8),y=Math.max(q.y-h,VT+8);
+ poly([[clamp(q.x-12,x-w/2+12,x+w/2-36),y+h-4],[clamp(q.x+12,x-w/2+36,x+w/2-12),y+h-4],[q.x,y+h+18]],q.col,3);rr(x-w/2,y,w,h,14,q.col,3);c.fillStyle=q.col;c.fillRect(clamp(q.x-10,x-w/2+14,x+w/2-34),y+h-7,20,6);
+ L.forEach((z,i)=>tx(z,x,y+9+n*1.1*(i+.5),n))})}
+const slip=(x,y,s=1)=>im('class/slip',x,y,s);
+const MOTES=Array.from({length:22},(_,i)=>[(i*137)%620-60,(i*89)%420+60,.6+(i%5)*.25]);
+
+/* ---------- scene: classroom ---------- */
+function drawClass(){
+ back('class');const T=S.T,P=S.P||{st:'away'},acc=S.mode==='choose'||S.mode==='timing',bw=S.mode==='backwin',cg=S.mode==='caught',l2=S.lv===1&&S.mode!=='title',pt='class/'+S.pet,items=[];
+ if(S.fx==='poem'&&bw){c.save();c.shadowColor='#fff3c0';c.shadowBlur=40*k;rr(204,54,392,178,3,'#fff8dc',0);c.restore();tx('Ode to a Grimble',345,84,fs(27));tx('Your chalk is so dusty,',345,124,fs(23));tx('your mustache so trusty,',345,158,fs(23));tx('please notice me, sir.',345,192,fs(23))}
+ else{const t=S.clock%26;['Unit 7: The Paperclip','1867: first patent','1899: a bigger one','Quiz Friday (70% of grade)'].forEach((s,i)=>{const n=clamp((t-i*4)*7,0,s.length)|0;tx(s.slice(0,n),206,78+i*38,i?25:31,'rgba(246,248,238,.92)','Patrick Hand','left')})}
+ items.push([348,()=>im('class/t_'+(bw?'point':acc?'listen':cg||T.st==='look'?'look':T.st==='tell'?'tell':'write'+[0,1,2,3,2,1][fr(7,6)]))]);
+ if(l2&&!S.pass)items.push([386,()=>im('class/pass',140,285+Math.sin(S.clock*4)*2)]);
+ items.push([450,()=>{tx('z',300+Math.sin(S.clock)*4,330-(S.clock*12%26),24,'#fff');tx('z',312+Math.sin(S.clock+1)*4,306-(S.clock*12%26),18,'#fff')}]);
+ items.push([462,()=>{const live=S.mode==='play';
+  im(pt+(bw?'_shock':P.out?'_out':acc?'_tell'+fr(6,2):live&&P.st==='look'?'_peek':live&&P.st==='tell'?'_turn':'_back'));
+  if(P.out&&!bw)slip(624,392);if(bw&&S.fx==='pass')slip(600,372,1.4);
+  if(bw&&S.fx==='calc')im('class/calc');
+  if(bw&&S.fx==='ring'){const j=calm?0:Math.sin(S.clock*40)*3;im('class/pack',668+j,466);for(let i=1;i<4;i++){c.beginPath();c.arc(676,402,10+i*13,-2.3,-.8);c.lineWidth=5;c.strokeStyle='#fff';c.stroke()}}}]);
+ items.push([446,()=>im('class/cart',714,446)]);
+ if(l2){const a=PATH[S.leg],b=PATH[Math.min(S.leg+1,PATH.length-1)],x=lerp(a[0],b[0],S.p),y=lerp(a[1],b[1],S.p),mv=S.p>0,seat=bw&&S.fx==='seat',s=(y+169)/669,dx=b[0]-a[0],dy=b[1]-a[1];
+  if(S.mode!=='done')items.push([y,()=>{if(S.leg<PATH.length-1&&!seat&&S.mode==='play'){c.save();c.globalAlpha=.9;c.setLineDash([3,14]);c.lineCap='round';ln(x,y,b[0],b[1],'#fff8e6',6);c.setLineDash([]);c.beginPath();c.ellipse(b[0],b[1],34,12,0,0,7);c.lineWidth=5;c.strokeStyle='#fff8e6';c.stroke();c.restore()}
+   const f=S.mv?fr(8,4):1;if(seat)im('class/stand',x,y,s);else if(!mv)im('class/crouch',x,y,s);else if(Math.abs(dx)>Math.abs(dy)*.8)im('class/crawl_r'+f,x,y,s,dx*(S.mv||1)<0);else im('class/crawl_up'+f,x,y,s);
+   if(S.pass)im('class/pass',x+34*s,y-44*s,.62*s)}]);
+ }else items.push([704,()=>im(S.up?'class/you_up':'class/you_down')]);
+ items.sort((a,b)=>a[0]-b[0]).forEach(i=>i[1]());
+ if(!calm)MOTES.forEach(([x,y,r],i)=>{c.globalAlpha=.22+.18*Math.sin(S.clock*.8+i);ci(x+Math.sin(S.clock*.25+i)*26,y+((S.clock*5+i*31)%90),r*1.3,'#fff3cf',0)});c.globalAlpha=1;
+ if(S.mode==='play'){tag(512,104,{away:'Writing',tell:'Hm?',look:'Watching'}[T.st],...WT[T.st]);if(!P.out&&P.st!=='away')tag(600,272,P.st==='look'?`${pet()} is looking`:'Turning…',...(P.st==='look'?['#e8711c']:WT.tell))}
+}
+
+/* ---------- scene: hallway cut-away ---------- */
+function drawHall(){
+ const T=S.T,P=S.P,acc=S.mode==='choose'||S.mode==='timing',bw=S.mode==='backwin',cg=S.mode==='caught',pt='hall0/'+S.pet;
+ back('hall1');back('hall0');
+ [282,560].forEach((y1,f)=>{
+  c.save();if(f){c.beginPath();c.rect(VL,306,VR-VL,VB);c.clip()}
+  const hl='hall'+f,act=T.floor===f&&(T.st==='look'||T.st==='tell'&&S.mood==='sleepy'),px=f?470:426,on=P.floor===f&&(P.st!=='away'||acc||bw)&&!(P.out&&!bw);
+  if(on){im(hl+'/open');im(pt+(bw?'_shock':acc?'_tell':P.st==='look'&&Math.sin(S.clock*4)>0?'_peekr':'_peek'),px,y1-22+(acc&&!calm?Math.abs(Math.sin(S.clock*9))*-5:0));if(bw&&S.fx==='pass')slip(px,y1-92,1.2);
+   if(bw&&S.fx==='locker')for(let i=0;i<22;i++)at(px+46+i*17%96,y1-16-(i*13%40),.85,()=>im(i%5?'class/paper':'class/slip',0,0),i)}
+  if(act||(cg&&T.floor===f)||(bw&&P.floor===f)){const look=T.st==='look'||cg||bw;
+   if(T.st==='look'&&!bw){const g=c.createLinearGradient(60,0,800,0);g.addColorStop(0,'rgba(255,240,150,.55)');g.addColorStop(1,'rgba(255,240,150,.12)');poly([[84,y1-150],[VR,y1-214],[VR,y1-6],[84,y1-40]],g,0)}
+   im('hall0/stern_look',look?62:50,y1-22,1,false,look?1:.5)}
+  const q=S.L[f],hid=LANES[f].includes(q.x),who='hall0/'+(f?'you':'pal');
+  if(S.mode==='play'&&q.i<5){const g=LANES[f][q.i+1];c.setLineDash([3,14]);c.lineCap='round';ln(q.x+20,y1+12,g-6,y1+12,'#fff8e6',6);c.setLineDash([]);poly([[g-10,y1+5],[g+4,y1+12],[g-10,y1+19]],'#fff8e6',0)}
+  if(q.i<5){const cr=hid&&q.i>0,y=y1-10,bob=hid||calm?0:Math.abs(Math.sin(S.clock*11))*3;
+   if(!f){const it=S.plan;it==='cart'?im('gym/cart_0',q.x-46,y,.62):im(`gym/${it}_0`,q.x-30,y-(cr?34:52)-bob,.6)}
+   im(who+(cg&&T.floor===f?'_shock':cr?'_hide':hid?'_stand':'_run'+(q.mv?fr(11,6):1)),q.x-(cr?6:0),y)}
+  for(let i=0;i<4;i++)im(`${hl}/prop${i}`);
+  c.restore()});
+ if(S.mode==='play'){const blind=T.st==='tell'&&S.mood!=='sleepy',w=T.st==='away'||blind,y=T.floor?322:30;tag(w?150:235,w?330:y+18,blind?'Footsteps… which floor?':w?'Stern is on the stairs':T.st==='tell'?`Footsteps ${T.floor?'downstairs':'upstairs'}`:`Watching ${T.floor?'downstairs':'upstairs'}`,...WT[T.st]);
+  if(!P.out&&P.st==='look')tag(P.floor?470:426,P.floor?370:92,`${pet()} is looking`,'#e8711c')}
+}
+
+/* ---------- scene: gym ---------- */
+const part2=(kd,t,x)=>im(`gym/${kd}_${Math.round(clamp(t,0,1)*7)}`,x,450);
+const TIER=i=>{const Y=14.286-.25-(3-i)*.36;return[1400/Y,-140+(5-.3*(i+1))*1400/Y]};
+function drawGym(){
+ const T=S.T,fin=S.mode==='finale'||S.mode==='end',acc=S.mode==='choose'||S.mode==='timing',bw=S.mode==='backwin',cg=S.mode==='caught',run=S.mode==='run';
+ back('gym');
+ if(fin)for(let r=3;r>=0;r--){const [sc,y]=TIER(r);for(let i=0;i<9;i++){const u=clamp(S.fin*2-(i*7+r*5)%9*.1,0,1);if(u<=0)continue;const jy=calm?0:Math.abs(Math.sin(S.clock*7+i*2+r))*8;im('gym/fan'+(i*5+r*2)%6,262+i*44+r%2*16,y-jy*u+(1-u)*30,sc/140*.92,false,u)}}
+ if(fin){const u=clamp(S.fin*1.6,0,1),by=S.fx==='banner';c.save();c.beginPath();c.rect(190,40,400,16+124*u);c.clip();im('gym/banner');tx('WE OWN THIS SCHOOL',386,by?94:109,32,'#fff6e0','Lilita One');if(by)tx(`Love, ${pet()}`,386,131,32,'#ffd24a');c.restore()}
+ if(T.st!=='away'||acc||bw||cg||fin)im('gym/voss_'+(cg||bw||fin?'mad':T.st==='look'?'look':'ok'));
+ if(!fin)im('gym/net');else{ln(672,-400,672,66,'#d9c8a4',4);ln(804,-400,804,66,'#d9c8a4',4)}
+ const pull=S.run!=null?clamp(S.run/STEP-6,0,1):0;ln(730,fin?-400:134,730,406+pull*22,'#d9c8a4',4);im('gym/knob',730,415+pull*22);
+ const covered=S.lv===3&&!S.up&&!run&&!fin&&!bw,B=450,sl=S.slots||[];
+ part2('start',S.run!=null?S.run/STEP:fin?1:0,70);
+ for(let i=0;i<5;i++){const x=180+i*110;if(!sl[i]&&!covered){c.setLineDash([9,8]);c.beginPath();c.roundRect(x-44,B-84,88,84,10);c.fillStyle='rgba(255,250,235,.45)';c.fill();c.lineWidth=4;c.strokeStyle='rgba(35,26,46,.6)';c.stroke();c.setLineDash([]);tx(i+1,x,B-42,34,'rgba(35,26,46,.65)','Lilita One')}
+  if(sl[i]&&!covered)part2(sl[i],S.run!=null?S.run/STEP-i-1:fin?1:0,x);
+  if(S.job&&S.job.s===i){im(`gym/${S.job.k}_0`,x,B,1,false,.5);c.beginPath();c.arc(x,B-44,34,-PI/2,-PI/2+S.job.t/.85*PI*2);c.lineWidth=9;c.strokeStyle='#e5432d';c.stroke()}}
+ if(covered)im('gym/tarp');
+ const pose=cg?'_shock':fin||run?'_cheer':'_back',hop=fin&&!calm?Math.abs(Math.sin(S.clock*8))*10:0;
+ im('gym/you'+pose,235,716-hop);im('gym/pal'+pose,350,716-(hop?10-hop:0));
+ if(!covered&&!fin){chip('Roll',104,B+24);sl.forEach((q,i)=>q&&chip(gives(q),234+i*110,B+24,S.bad===i?'#e5432d':undefined));chip('Needs pull',742,B+24-fs(16)*1.5,'#b5281b')}
+ if(acc||bw||run&&S.P.out||fin){const p='gym/'+S.pet,own=['hat','remote','plans'].includes(S.fx)&&!acc;im(p+(acc?'_tell':own?'_'+S.fx:bw||fin?'_shock':'_ok'),665,712-(acc&&!calm?Math.abs(Math.sin(S.clock*9))*6:0));if(fin)slip(672,652,1.2)}
+ S.balls.forEach((b,i)=>im('gym/ball'+(b.col==='#fff'?0:b.col==='#ff8a3c'?1:2),b.x,b.y,b.r/9.6));
+ if(S.mode==='play')tag(150,136,{away:'Voss is in the hall',tell:'Footsteps',look:'Watching'}[T.st],...WT[T.st]);
+}
+
+/* ---------- frame ---------- */
+function draw(){
+ const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=Math.round(r.width*d),H=Math.round(r.height*d);if(!W||!H)return;if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
+ const need=S.lv===0?620:800;k=Math.max(Math.min(r.width/need,r.height/(S.lv===3?715:600)),r.width/1800,r.height/1080);const vw=r.width/k,vh=r.height/k;VL=400-vw/2;VR=400+vw/2;VT=S.lv===3&&vh<930?732-vh:-(vh-600)*.6;VB=VT+vh;
+ c.setTransform(k*d,0,0,k*d,-VL*k*d,-VT*k*d);c.lineJoin='round';c.lineCap='round';
+ if(S.flash>0&&!calm)c.translate(R(-6,6),R(-6,6));
+ c.imageSmoothingQuality='high';c.fillStyle='#c98f4a';c.fillRect(VL,VT,VR-VL,VB-VT);
+ S.lv<2?drawClass():S.lv===2?drawHall():drawGym();
+ S.puffs.forEach(q=>{c.globalAlpha=clamp(q.t*2,0,1);ci(q.x,q.y,q.r,q.col,0)});c.globalAlpha=1;
+ drawSays();
+ if(S.mode==='play'&&S.T.st!=='away'||S.mode==='caught'){c.lineWidth=14/k;c.strokeStyle=S.mode==='caught'||S.T.st==='look'?'#e5432d':'#ffe27a';c.strokeRect(VL,VT,VR-VL,VB-VT)}
+}
+let last=0;
+/* the canvas uses two of the page fonts, so hold the first drawing until they arrive (3 seconds at most) */
+let inked=false;Promise.race([Promise.all(['400 20px "Lilita One"','400 20px "Patrick Hand"'].map(f=>document.fonts.load(f))),new Promise(r=>setTimeout(r,3000))]).catch(()=>{}).then(()=>{inked=true});
+function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!document.hidden&&!ownSchool.hold){update(dt);if(inked)draw()}}
+
+/* ---------- input ---------- */
+const acts={
+ pet(v){S.pet=v;store.set({pet:v});keepName();title()},
+ mood(v){S.mood=v;store.set({mood:v});keepName();title()},
+ start(){keepName();S.lv=0;S.plan='tuba';S.full=true;brief()},
+ jump(v){keepName();S.full=false;S.lv=+v;S.friendOK=null;brief()},
+ begin(){startLevel()},plan(v){S.plan=v;S.words=PLANS[v].msg.split(' ');S.wi=0;S.T.t=3.4;S.P.t=5;playPanel()},
+ word(v){word(+v)},tog(){toggle()},reply(v){reply(v==='1')},part(v){part(v)},fire(){fire()},back(v){chooseBack(+v)},hit(){hit()},
+ next(){S.lv++;brief()},retry(){brief(true)},menu(){title()}};
+function keepName(){const f=$('#friend');if(f){S.friend=f.value.trim()||'Jess';store.set({friend:S.friend})}}
+panel.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;wake();if(b.dataset.need&&!have(+b.dataset.need))return loadArt();const {a,v}=b.dataset;if(a!=='hit'||e.detail===0)acts[a](v);
+ if(document.activeElement===document.body){const same=v&&panel.querySelector(`[data-a="${a}"][data-v="${v}"]`);same?same.focus({preventScroll:true}):focusPanel()}});
+const held=(b,v)=>{b.classList.toggle('down',v);if(S.mode!=='play')return;if(b.dataset.h)S.mv=v?+b.dataset.h:0;if(b.dataset.l)S.L[b.dataset.l].mv=v?1:0};
+panel.addEventListener('pointerdown',e=>{const b=e.target.closest('.hold');if(b){wake();try{b.setPointerCapture(e.pointerId)}catch(x){}held(b,true)}else if(e.target.closest('[data-a=hit]')){e.preventDefault();hit()}});
+['pointerup','pointercancel'].forEach(n=>panel.addEventListener(n,e=>{const b=e.target.closest('.hold');if(b)held(b,false)}));
+panel.addEventListener('contextmenu',e=>{if(e.target.closest('.btn'))e.preventDefault()});
+const live=()=>['play','timing','choose'].includes(S.mode);
+addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'){if(e.key==='Enter'&&e.target.id==='friend')$('[data-a=start]').click();return}if(e.ctrlKey||e.metaKey||e.altKey)return;
+ const key=e.key.toLowerCase();if(live()&&(key===' '||key.startsWith('arrow')))e.preventDefault();if(e.repeat)return;
+ if(S.mode==='timing'&&(key===' '||key==='enter')){e.preventDefault();return hit()}
+ if(S.mode==='choose'&&(key==='1'||key==='2'))return chooseBack(key-1);
+ if(S.mode!=='play')return;
+ if(key===' '&&(S.lv===0||S.lv===3))toggle();
+ if(S.lv===0&&S.words&&'123'.includes(key))word(key-1);
+ if(S.lv===1){if(key==='arrowright'||key==='d'||key===' ')S.mv=1;if(key==='arrowleft'||key==='a')S.mv=-1}
+ if(S.lv===2){if(key==='a'||key==='arrowup')S.L[0].mv=1;if(key==='l'||key==='arrowdown')S.L[1].mv=1}
+ if(S.lv===3){if(key>='1'&&key<='7')part(S.tray[key-1]);if(key==='g')fire()}});
+addEventListener('keyup',e=>{const key=e.key.toLowerCase();if(key===' '&&live())e.preventDefault();if(S.mode!=='play')return;
+ if(S.lv===1&&['arrowright','arrowleft','a','d',' '].includes(key))S.mv=0;
+ if(S.lv===2){if(key==='a'||key==='arrowup')S.L[0].mv=0;if(key==='l'||key==='arrowdown')S.L[1].mv=0}});
+const letGo=()=>{S.mv=0;if(S.L)S.L.forEach(q=>q.mv=0);document.querySelectorAll('.hold.down').forEach(b=>b.classList.remove('down'))};
+addEventListener('blur',letGo);document.addEventListener('visibilitychange',letGo);
+$('#menu').onclick=title;$('#snd').onclick=()=>{soundOn=!soundOn;store.set({sound:soundOn});wake();hud()};
+
+/* ---------- boot ---------- */
+Object.assign(ownSchool,{acts,step:update});
+title();requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

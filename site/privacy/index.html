@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What we store and why | Back Row Arcade</title>
+<meta name="description" content="What Back Row Arcade saves when you play, why, and how to have a nickname taken off a leaderboard.">
+<meta name="theme-color" content="#231a2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23231a2e'/%3E%3Ccircle cx='16' cy='10.5' r='5.5' fill='%23ffc53d'/%3E%3Ccircle cx='9.7' cy='21.5' r='5.5' fill='%23e5432d'/%3E%3Ccircle cx='22.3' cy='21.5' r='5.5' fill='%23fff8e6'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Lilita One";src:url(/shared/fonts/lilita-one-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:600;src:url(/shared/fonts/nunito-600.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Nunito;font-weight:800;src:url(/shared/fonts/nunito-800.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--ink:#231a2e;--cream:#fff8e6;--yellow:#ffc53d;--red:#e5432d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream);color:var(--ink);font:600 18px/1.6 Nunito,system-ui,sans-serif;overflow-wrap:break-word}
+.b{padding-left:max(16px,4vw,env(safe-area-inset-left,0px));padding-right:max(16px,4vw,env(safe-area-inset-right,0px))}
+.b>*{max-width:720px;margin-inline:auto}
+header{background:var(--yellow);padding-block:12px 30px}
+header a{display:flex;align-items:center;min-height:44px;font-weight:800}
+h1,h2{font:400 clamp(36px,7vw,54px)/1.05 "Lilita One",Impact,"Arial Black",sans-serif;margin-block:6px 0;text-wrap:balance}
+h2{font-size:27px;margin-block:34px 6px}
+header p{margin-block:12px 0;font-size:20px;line-height:1.45}
+main{padding-block:4px 48px}
+main p,main ul{margin-block:0 12px}
+ul{padding-left:1.2em}li{margin-bottom:8px}
+strong{font-weight:800}
+a{color:inherit;text-underline-offset:3px}
+:focus-visible{outline:4px solid #1f6fe0;outline-offset:3px;border-radius:6px}
+.todo{background:var(--ink);color:var(--cream);padding:2px 8px;border-radius:6px}
+</style>
+</head>
+<body>
+<header class="b">
+<a href="../">← All games</a>
+<h1>What we store and why</h1>
+<p>You can play without telling us anything. We only keep something when you save a score, and all of it is listed here.</p>
+</header>
+<main class="b">
+<h2>When you save a score</h2>
+<ul>
+<li><strong>Your nickname, your score and the time you saved it.</strong> The nickname and score go on the leaderboard, where anyone can see them. <strong>Please don't use your real name.</strong></li>
+<li><strong>A scrambled form of your internet address.</strong> Every device online has an address so that websites know where to send pages. We scramble it into a code, and use the code only to stop one person flooding the leaderboard with scores. It is never shown on the site, and it is kept apart from your nickname.</li>
+</ul>
+<h2>What stays on your own device</h2>
+<p>Your best scores, your game settings and the names you type into the games are saved in your own browser so they are there next time. A name only reaches us if you save a score with it. Clearing this site's data in your browser settings deletes all of it.</p>
+<h2>What we don't do</h2>
+<p>There are no accounts, no ads and no trackers. We don't ask for your real name, age or email address.</p>
+<h2>How long we keep things</h2>
+<ul>
+<li>Each leaderboard keeps its best 50 scores. A score stays until 50 better ones push it off, or until we remove it.</li>
+<li>The scrambled address is deleted after about a day. The clean-up runs when somebody saves a score, so on a quiet day it can take longer.</li>
+</ul>
+<h2>Who runs the computers</h2>
+<p>The site and its leaderboards are hosted by a company called Netlify. Like any web host, it handles the normal traffic of sending you pages, and that includes your internet address. <a href="https://www.netlify.com/privacy/">Netlify's privacy page</a> explains what it does with it.</p>
+<h2>Take a nickname off a leaderboard</h2>
+<p>Write to <span id="contact" class="todo">CONTACT ADDRESS GOES HERE</span> and tell us the game, the nickname and the score. You don't need to say why. If you are a kid, ask a grown-up to help you send it.</p>
+<p>Last updated 31 December 2026.</p>
+</main>
+<script>
+{
+/* TO DO before launch: the site owner puts an email address here. Until then the page shows a marked gap. */
+const CONTACT = '';
+if (CONTACT) { const a = document.createElement('a'); a.href = 'mailto:' + CONTACT; a.textContent = CONTACT; document.getElementById('contact').replaceWith(a); }
+}
+</script>
+</body>
+</html>

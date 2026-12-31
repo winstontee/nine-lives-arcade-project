@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Everyone Sits on Capy</title>
+<meta name="description" content="A calm capybara is having a bath. Every animal wants to sit on it. Tap to drop them and keep the pile up. A free one-button browser game.">
+<meta name="theme-color" content="#4a5f7a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Everyone Sits on Capy">
+<meta property="og:description" content="Every animal in the hot spring wants the same seat. Keep the pile up. Free, in your browser.">
+<meta property="og:url" content="https://nine-lives-arcade.netlify.app/capy/">
+<meta property="og:image" content="https://nine-lives-arcade.netlify.app/capy/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A drawing of a capybara in a misty hot spring with a tall, wobbly pile of animals sitting on its back.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2386b3ab'/%3E%3Cpath d='M4 60C2 30 14 16 34 16c18 0 26 6 26 18 0 10-6 14-18 15l-2 11z' fill='%23b27e52' stroke='%2333262b' stroke-width='3.5'/%3E%3Ccircle cx='17' cy='19' r='6' fill='%238e5f3f' stroke='%2333262b' stroke-width='3'/%3E%3Cpath d='M26 29h12M60 41H46' stroke='%2333262b' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='31' r='3.4' fill='%2333262b'/%3E%3Ccircle cx='54' cy='28' r='2.4' fill='%2333262b'/%3E%3C/svg%3E">
+<link rel="preload" href="potta-one.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: Potta; src: url(potta-one.woff2) format("woff2"); font-display: swap; }
+  /* Potta's own 1 and 7 are hard to read, so the figures come from Mochiy Pop */
+  @font-face { font-family: Potta; src: url(mochiy-digits.woff2) format("woff2"); font-display: swap; unicode-range: U+30-39; }
+  @font-face { font-family: Kiwi; src: url(kiwi-maru.woff2) format("woff2"); font-display: swap; }
+  :root { --ink: #33262b; --cream: #f6ead2; --yuzu: #f3b53a; --cloth: #2c4358; --cloth-2: #38546c; --red: #c8574b; --display: Potta, "Arial Rounded MT Bold", sans-serif; --body: Kiwi, Georgia, serif; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #8fa3ab; color: var(--cream); font: 500 16px/1.45 var(--body); }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: pointer; }
+  #stage:focus { outline: none; }
+  body.keys #stage:focus-visible { outline: 4px solid var(--yuzu); outline-offset: -4px; }
+  button, a { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; box-shadow: 0 0 0 3px var(--ink); }
+  .ink { text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 1.5px 1.5px var(--ink), -1.5px 1.5px var(--ink), 1.5px -1.5px var(--ink), -1.5px -1.5px var(--ink), 2px 4px var(--ink); }
+
+  /* in-game readout, straight on the sky */
+  #hud { position: fixed; z-index: 2; top: calc(8px + env(safe-area-inset-top, 0px)); left: calc(14px + env(safe-area-inset-left, 0px)); pointer-events: none; font-family: var(--display); }
+  #score { font-size: 44px; line-height: 1; transform-origin: 0 60%; display: inline-block; }
+  #score.bump { animation: bump .28s ease-out; }
+  @keyframes bump { 30% { transform: scale(1.22) rotate(-3deg); } }
+  #sub { display: flex; align-items: center; gap: 10px; margin-top: 5px; font-size: 16px; }
+  #lives { display: flex; gap: 1px; }
+  #lives canvas { width: 24px; height: 28px; transition: transform .5s cubic-bezier(.5,-.4,.9,.6), opacity .5s; }
+  #lives canvas.gone { transform: translateY(34px) rotate(50deg); opacity: 0; }
+  #hud.low { top: 39vh; } #hud.low #sub { display: block; } #hud.low #tall { display: block; margin-top: 2px; } /* when the rope runs along the top edge */
+  #tools { position: fixed; z-index: 4; top: calc(8px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); display: flex; gap: 8px; }
+  .round { width: 46px; height: 46px; padding: 0; border-radius: 50% 47% 52% 48%; border: 2.5px solid var(--ink); background: var(--cream); color: var(--ink); cursor: pointer; display: grid; place-items: center; box-shadow: 1.5px 2.5px 0 var(--ink); }
+  .round:active { transform: translate(1px, 2px); box-shadow: 0 0 0 var(--ink); }
+  .round svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* front page */
+  #menu { position: fixed; inset: 0; z-index: 3; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; padding: calc(64px + env(safe-area-inset-top, 0px)) 18px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  #menu a, #menu button { pointer-events: auto; }
+  h1 { margin: 0; font: 400 clamp(44px, 13.4vw, 92px)/.96 var(--display); letter-spacing: -.01em; transform: rotate(-2.2deg); }
+  h1 span { display: block; }
+  h1 .capy { font-size: 1.48em; color: var(--yuzu); }
+  .foot { display: grid; justify-items: center; gap: 12px; }
+  .foot .home { position: fixed; top: calc(8px + env(safe-area-inset-top, 0px)); left: calc(8px + env(safe-area-inset-left, 0px)); }
+  .foot p { margin: 0; font-size: clamp(18px, 2.4vw, 23px); }
+  .big { font: 400 27px/1 var(--display); color: var(--ink); background: var(--yuzu); border: 3px solid var(--ink); border-radius: 30px 26px 32px 24px / 28px 32px 26px 30px; padding: 15px 38px 17px; min-height: 60px; cursor: pointer; box-shadow: 2px 5px 0 var(--ink); }
+  .big:hover { background: #ffc956; }
+  .big:active { transform: translate(1px, 4px); box-shadow: 0 0 0 var(--ink); }
+  .home { color: var(--cream); display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; text-underline-offset: 4px; }
+  @media (orientation: landscape) {
+    #menu { align-items: flex-start; justify-content: flex-end; gap: clamp(8px, 2.6vh, 24px); text-align: left; padding: 18px 0 max(16px, 4vh) calc(max(24px, 4.5vw) + env(safe-area-inset-left, 0px)); max-width: 38vw; }
+    h1 { font-size: clamp(30px, min(6vw, 10.4vh), 92px); }
+    .foot { grid-template-columns: auto auto; justify-items: start; align-items: center; }
+    .foot p { grid-column: 1 / -1; }
+    .foot .home { position: static; }
+  }
+
+  /* results: the cloth that hangs in the bath house doorway */
+  #end, #pause { position: fixed; inset: 0; z-index: 3; display: grid; grid-template-rows: 100%; justify-items: center; align-items: start; padding: 0 12px; overflow: hidden; }
+  #end { background: rgba(38, 34, 48, .12); }
+  .cloth { width: min(460px, 100%); max-height: 100%; display: flex; flex-direction: column; filter: drop-shadow(3px 8px 0 rgba(40, 28, 34, .35)); animation: hang .5s cubic-bezier(.2, 1.15, .4, 1); transform-origin: 50% 0; }
+  @keyframes hang { from { transform: translateY(-102%) rotate(-1.4deg); } }
+  .rod { flex: none; height: 15px; margin: calc(6px + env(safe-area-inset-top, 0px)) -8px -3px; border: 2.5px solid var(--ink); border-radius: 8px; background: repeating-linear-gradient(90deg, #c9a565 0 86px, #8f6d3e 86px 89px, #dbbb80 89px 92px); position: relative; z-index: 1; }
+  .body { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 18px 24px 8px; text-align: center; border: solid var(--ink); border-width: 0 2.5px;
+    background: linear-gradient(90deg, transparent calc(25% - 1px), #22364880 25%, transparent calc(25% + 2px), transparent calc(50% - 1px), #22364880 50%, transparent calc(50% + 2px), transparent calc(75% - 1px), #22364880 75%, transparent calc(75% + 2px)), repeating-linear-gradient(0deg, #ffffff08 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, #0000000d 0 1px, transparent 1px 4px), var(--cloth); }
+  .hem { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); height: 30px; margin-bottom: 14px; }
+  .hem i { background: var(--cloth); border: solid var(--ink); border-width: 0 2.5px 2.5px 0; border-radius: 0 0 5px 7px; transform-origin: 50% 0; }
+  .hem i:first-child { border-left-width: 2.5px; }
+  .hem i:nth-child(even) { height: 26px; } .hem i:nth-child(3) { height: 28px; }
+  .body h2 { font: 400 25px/1.15 var(--display); margin: 0 0 2px; padding: 0 26px; text-wrap: balance; }
+  .body p { margin: 0; }
+  .num { font: 400 82px/1 var(--display); color: var(--yuzu); margin: 6px 0 2px; }
+  .facts { margin: 0 0 14px !important; }
+  .facts b { font: 400 1.06em var(--display); color: var(--yuzu); }
+  #again { margin: 2px 0 6px; }
+  #board { --arc-accent: #ffd07a; --arc-line: rgba(246, 234, 210, .34); --arc-err: #ffb3a4; margin-top: 12px; padding-top: 14px; border-top: 2px dashed rgba(246, 234, 210, .4); }
+  #board .arc li.me { background: rgba(243, 181, 58, .16); }
+  /* leave Capy in view: below the cloth on tall screens, beside it on wide ones */
+  @media (orientation: portrait) and (max-height: 720px) { .body { padding-top: 10px; } .body h2 { font-size: 20px; } .num { font-size: 56px; margin: 2px 0 0; } .facts { margin-bottom: 8px !important; } #again { font-size: 23px; min-height: 52px; padding: 11px 32px 13px; margin-bottom: 0; } #board { margin-top: 2px; padding-top: 8px; } }
+  @media (orientation: portrait) and (min-height: 600px) { .cloth { max-height: calc(100% - var(--peek, 200px)); } }
+  @media (orientation: landscape) { #end { justify-items: end; padding-right: calc(4.5vw + env(safe-area-inset-right, 0px)); } .cloth { width: min(440px, 48vw); } }
+  @media (orientation: landscape) and (max-height: 560px) {
+    .body { padding: 8px 18px 4px; } .body h2 { font-size: 20px; }
+    .num { font-size: 56px; margin: 0; } .facts { margin-bottom: 8px !important; } .hem { height: 16px; margin-bottom: 8px; } .hem i:nth-child(n) { height: 15px; }
+  }
+  #pause { align-items: center; background: rgba(38, 34, 48, .45); text-align: center; cursor: pointer; }
+  #pause b { font: 400 40px/1.1 var(--display); display: block; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (prefers-reduced-motion: reduce) { .cloth, #score.bump { animation: none; } #lives canvas { transition: opacity .3s; } #lives canvas.gone { transform: none; } }
+  body.photo #hud, body.photo #tools, body.photo #menu { display: none; }
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0" role="img" aria-label="Game: a capybara in a hot spring with animals piling up on its back. Tap, click or press Space to drop the next animal."></canvas>
+
+<div id="hud" class="ink" hidden>
+  <span id="score">0</span>
+  <div id="sub"><span id="lives" role="img" aria-label="3 splashes left"></span><span id="tall"></span></div>
+</div>
+<div id="tools">
+  <button class="round" id="hold" type="button" aria-label="Pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="3.4"/></svg></button>
+  <button class="round" id="sound" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5l5 4.5V5l-5 4.5z" fill="currentColor"/><path class="on" d="M16 9.2c1.4 1.6 1.4 4 0 5.6M18.6 6.8c2.7 3 2.7 7.4 0 10.4"/><path class="off" d="M16.2 9.5l5 5M21.2 9.5l-5 5"/></svg></button>
+</div>
+
+<main id="menu">
+  <h1 class="ink" aria-label="Everyone Sits on Capy"><span>Everyone</span><span>Sits on</span><span class="capy">Capy</span></h1>
+  <div class="foot">
+    <p class="ink">Tap to drop. Keep the pile up.</p>
+    <button class="big" id="play" type="button">Play</button>
+    <a class="home ink" href="../">All games</a>
+  </div>
+</main>
+
+<section id="end" hidden aria-labelledby="verdict">
+  <div class="cloth">
+    <div class="rod"></div>
+    <div class="body">
+      <div>
+        <h2 id="verdict"></h2>
+        <div class="num" id="final">0</div>
+        <p class="facts" id="facts"></p>
+        <button class="big" id="again" type="button">Play again</button><br>
+        <a class="home" href="../">All games</a>
+      </div>
+      <div id="board"></div>
+    </div>
+    <div class="hem" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  </div>
+</section>
+<div id="pause" hidden role="button" tabindex="0" aria-label="Paused. Go on."><p class="ink"><b>Paused</b>Tap to go on</p></div>
+<div id="live" class="sr" role="status"></div>
+
+<script src="sim.js"></script>
+<script src="art.js"></script>
+<script src="scene.js"></script>
+<script src="../shared/leaderboard.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), stage = $('stage'), scene = CapyScene.create(stage), v = scene.v;
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, x) { try { localStorage.setItem(k, x); } catch (e) {} } };
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  let best = Math.max(0, parseInt(store.get('capy-best'), 10) || 0), muted = store.get('capy-mute') === '1';
+  let mode = 'menu', paused = false, game = null, manual = false, last = 0, overT = 0, demoT = 0, beaten = false;
+  const fx = { t: 0, floaters: [], drops: [], rings: [], pops: [], face: { eye: 'calm', ear: 0, nod: 0 }, seen: new Map(), shake: 0, hint: true, dim: false, cam: 0, pan: 0, pass: null };
+  const face = { up: 0, shut: 0, flick: 0, next: 3 };
+
+  /* ---------- sound: small, wet and wooden. Nothing starts before the first tap ---------- */
+  const snd = (() => {
+    let ac = null, out = null, noise = null, bed = null; const SCALE = [0, 2, 4, 7, 9];
+    function wake() {
+      if (muted) return; if (!ac) {
+        const C = window.AudioContext || window.webkitAudioContext; if (!C) return; ac = new C(); out = ac.createDynamicsCompressor(); const g = ac.createGain(); g.gain.value = .7; out.connect(g); g.connect(ac.destination);
+        noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        const s = ac.createBufferSource(), f = ac.createBiquadFilter(), l = ac.createOscillator(), lg = ac.createGain(); bed = ac.createGain(); s.buffer = noise; s.loop = true; f.type = 'bandpass'; f.frequency.value = 900; f.Q.value = .7; l.frequency.value = .23; lg.gain.value = 260; l.connect(lg); lg.connect(f.frequency); bed.gain.value = .016; s.connect(f); f.connect(bed); bed.connect(out); s.start(); l.start();
+      }
+      if (ac.state === 'suspended') ac.resume();
+    }
+    const live = () => ac && !muted && ac.state === 'running';
+    function tone(f0, f1, len, vol, type = 'sine', at = 0, wob = 0) { if (!live()) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + len); if (wob) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = wob; lg.gain.value = f0 * .16; l.connect(lg); lg.connect(o.frequency); l.start(t); l.stop(t + len); } g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .008); g.gain.exponentialRampToValueAtTime(.0008, t + len); o.connect(g); g.connect(out); o.start(t); o.stop(t + len + .03); }
+    function hiss(f0, f1, len, vol, q = 1, at = 0) { if (!live()) return; const t = ac.currentTime + at, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = 'bandpass'; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0008, t + len); s.connect(f); f.connect(g); g.connect(out); s.start(t, Math.random()); s.stop(t + len + .03); }
+    const note = n => 261.6 * Math.pow(2, (SCALE[((n % 5) + 5) % 5] + 12 * Math.floor(n / 5)) / 12);
+    const voice = {
+      turtle: () => tone(150, 110, .34, .13, 'triangle', .04), frog: () => { for (let i = 0; i < 2; i++) tone(190, 330, .09, .12, 'square', i * .1, 60); }, monkey: () => { tone(520, 700, .1, .09, 'triangle'); tone(640, 480, .14, .09, 'triangle', .1); },
+      bird: () => { for (let i = 0; i < 3; i++) tone(2300 + i * 260, 3000, .06, .05, 'sine', i * .075); }, duck: () => { for (let i = 0; i < 2; i++) { tone(330, 230, .11, .1, 'sawtooth', i * .14); tone(990, 700, .09, .035, 'square', i * .14); } }, hedgehog: () => { tone(900, 1500, .06, .06); tone(1300, 900, .08, .05, 'sine', .07); }, sloth: () => tone(260, 120, .7, .1, 'triangle', 0, 5), bear: () => tone(98, 62, .5, .22, 'sawtooth', 0, 22)
+    };
+    return {
+      wake, sleep() { if (ac && ac.state === 'running') ac.suspend(); }, get ctx() { return ac; },
+      creak() { tone(720, 420, .07, .16, 'triangle'); tone(1500, 900, .03, .07, 'square'); }, voice: k => voice[k] && voice[k](),
+      land(n, m) { tone(170 - m * 14, 62, .2, .3); hiss(500, 200, .1, .12); tone(note(Math.min(n, 18)), note(Math.min(n, 18)), .3, .07, 'triangle'); },
+      snug(k) { [0, 2, 4].forEach((d, i) => tone(note(5 + Math.min(k, 7) + d), note(5 + Math.min(k, 7) + d), .55, .1, 'sine', i * .065)); }, boing() { tone(180, 560, .26, .2, 'triangle', 0, 17); },
+      splash(big) { hiss(1700, 380, big ? .6 : .4, big ? .42 : .25, .6); for (let i = 0; i < 5; i++) tone(420 + Math.random() * 500, 900 + Math.random() * 600, .07, .07, 'sine', .12 + i * .06 + Math.random() * .04); }, whoops() { tone(560, 170, .55, .11, 'triangle', 0, 9); }, tonk() { tone(410, 380, .22, .28, 'triangle'); tone(1230, 1100, .06, .09); }, end() { this.tonk(); [4, 2, 0].forEach((n, i) => tone(note(n + 5), note(n + 5), .9, .09, 'sine', .5 + i * .22)); }, dawn() { [0, 2, 4, 5, 7, 9].forEach((n, i) => tone(note(n + 5), note(n + 5), 1.4, .09, 'sine', i * .16)); }
+    };
+  })();
+
+  /* ---------- effects ---------- */
+  const R = Math.random;
+  function splash(x, y, n, big) { for (let i = 0; i < n; i++) fx.drops.push({ x: x + (R() - .5) * 30, y, vx: (R() - .5) * 210, vy: -130 - R() * (big ? 330 : 210), r: 1.6 + R() * 3.4, floor: y + 4 }); fx.rings.push({ x, y, r: 70, t: 0, life: 1.1 }, { x, y, r: 110, t: -.18, life: 1.5 }); }
+  const pop = (str, x, y, size, col, life = 1) => fx.pops.push({ str, x, y, size, col, t: 0, life });
+  function seatFloater(f) {
+    const half = v.VW / 2 - 40; let x = 0, y = 0, score = -1; for (let i = 0; i < 14; i++) { const ty = R() < .35 ? -2 : 34 + R() * 74, tx = (R() * 2 - 1) * Math.min(half, 330); if (ty < 60 && tx > -125 && tx < 178) continue; const d = fx.floaters.reduce((m, o) => Math.min(m, Math.hypot(o.x - tx, (o.y - ty) * 2.4)), 400); if (d > score) { score = d; x = tx; y = ty; } }
+    if (score < 0) { x = -half; y = 80; } fx.floaters.push({ id: f.id, k: f.k, sp: f.sp, dir: R() < .5 ? -1 : 1, x, y, t: 0 }); if (fx.floaters.length > (v.VW < 500 ? 5 : 8)) fx.floaters.shift(); splash(x, y, 14);
+  }
+  const quiet = () => mode === 'menu' || mode === 'show';
+  function on(type, d) {
+    const s = game && game.s, loud = !quiet();
+    if (type === 'drop') { if (loud) { snd.creak(); snd.voice(d.g.k); } }
+    else if (type === 'land') {
+      const m = d.it.sp.m; for (let i = 0; i < 4 + m; i++) fx.drops.push({ x: d.it.x + (R() - .5) * d.it.sp.base * 2, y: d.it.y, vx: (R() - .5) * 150, vy: -40 - R() * 70, r: 1 + R() * 1.8, floor: 1e9, life: .45, col: 'rgba(255,248,228,.8)' });
+      if (loud) snd.land(d.n, m); fx.shake = calm.matches ? 0 : Math.max(fx.shake, m > 4 ? 5 : m * .5); fx.rings.push({ x: 20, y: 10, r: 150 + m * 14, t: 0, life: 1.2 });
+      if (R() < .4) face.flick = .4; if (m > 4) face.shut = .5; if (d.n % 5 === 0) { face.up = 1.4; if (loud) { snd.tonk(); pop(d.n + ' high', s.tx, s.ty - 74, 30, '#ffd07a', 1.5); } }
+    } else if (type === 'pay') {
+      const y = d.it.y - d.it.sp.h - 12, x = d.it.x; if (loud) { if (d.bonus) { snd.snug(d.streak); pop('Snug' + (d.streak > 1 ? ' x' + d.streak : ''), x, y - 34, 24, '#ffd07a', 1.1); pop('+' + (d.pts + d.bonus), x, y - 6, 24, null, 1); } else pop('+' + d.pts, x, y - 6, 24, null, .9); hud(true); }
+    } else if (type === 'bounce') { if (loud) snd.boing(); pop('Ow', d.x, d.y - 24, 20, null, .7); }
+    else if (type === 'flyoff') { if (loud) snd.voice('bird'); }
+    else if (type === 'topple') { if (loud) snd.whoops(); }
+    else if (type === 'splash') { if (loud) snd.splash(d.f.sp.m > 3); splash(d.x, 6, 16, d.f.sp.m > 3); seatFloater(d.f); if (!fx.pass || fx.pass.t > 1) fx.pass = { k: d.f.k, sp: d.f.sp, t: 0 }; if (R() < .3) face.shut = .16; }
+    else if (type === 'life') { if (loud) { lives(); say(d.lives === 1 ? '1 splash left' : d.lives + ' splashes left'); } }
+    else if (type === 'finish') { if (loud) { pop('+' + d.bonus, s.tx, s.ty - 30, 30, '#ffd07a', 1.6); hud(true); } }
+    else if (type === 'over') { overT = 0; if (loud) { mode = 'ending'; $('hold').hidden = true; s.finished ? snd.dawn() : 0; } }
+  }
+
+  /* ---------- readout ---------- */
+  const say = t => { $('live').textContent = t; };
+  function hud(bump) { const s = game.s, el = $('score'); if (el.textContent !== '' + s.score) { el.textContent = s.score; if (bump) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); } } if (!beaten && best && s.score > best && mode === 'play') { beaten = true; pop('New best', s.tx, s.ty - 104, 26, '#ffd07a', 1.6); } }
+  function lives() { [...$('lives').children].forEach((c, i) => c.classList.toggle('gone', i >= game.s.lives)); $('lives').setAttribute('aria-label', game.s.lives + ' splashes left'); }
+  function yuzus() { const box = $('lives'); box.textContent = ''; for (let i = 0; i < 3; i++) { const c = document.createElement('canvas'); c.width = 72; c.height = 84; const x = c.getContext('2d'); x.setTransform(2.6, 0, 0, 2.6, 36, 48); CapyArt.draw.yuzu(x); box.append(c); } }
+
+  /* ---------- rounds ---------- */
+  function fresh(seed) {
+    fx.floaters.length = fx.drops.length = fx.rings.length = fx.pops.length = 0; fx.seen = new Map(); fx.pass = null; fx.shake = 0; fx.pan = 0; beaten = false;
+    game = CapySim.create({ seed, on });
+  }
+  function start(seed) {
+    snd.wake(); const far = v.cam < v.base - 300; mode = 'play'; paused = false; fresh(seed); if (far) v.cam = v.base;
+    $('menu').hidden = $('end').hidden = $('pause').hidden = true; $('hud').hidden = $('hold').hidden = false; $('tall').textContent = ''; hud(); lives(); fx.hint = true; stage.focus({ preventScroll: true }); snd.tonk(); say('Go');
+  }
+  const LINES = [[0, 'Capy did not notice.'], [6, 'Capy blinked once.'], [10, 'Capy has no comment.'], [15, 'Capy felt something, maybe.'], [20, 'Capy is still not looking.'], [26, 'Capy raised one ear.']];
+  function finish() {
+    mode = 'end'; const s = game.s, nu = s.score > best; if (nu) { best = s.score; store.set('capy-best', best); }
+    $('verdict').textContent = s.finished ? 'Everyone sat. Capy would like a towel.' : LINES.filter(l => s.tallest >= l[0]).pop()[1];
+    $('final').textContent = s.score; const f = $('facts'); f.textContent = ''; const bit = (a, b) => { const e = document.createElement('b'); e.textContent = b; f.append(a, e); };
+    bit('Tallest pile ', s.tallest); if (nu && s.score) { f.append(' · '); bit('', 'New best'); } else bit(' · Best ', best);
+    $('hud').hidden = true; $('end').hidden = false; $('end').querySelector('.body').scrollTop = 0; $('again').focus({ preventScroll: true }); endAt = performance.now(); snd.end(); say(`Score ${s.score}. Best ${best}.`);
+    if (window.Arcade) Arcade.board($('board'), { game: 'capy', title: 'Everyone Sits on Capy', score: s.score });
+  }
+  let endAt = 0;
+  function pause(yes) { if (mode !== 'play' || paused === yes) return; paused = yes; $('pause').hidden = !yes; if (yes) snd.sleep(); else { snd.wake(); stage.focus({ preventScroll: true }); } }
+  function tap() { if (mode === 'menu') start(); else if (mode === 'play') { if (paused) pause(false); else game.drop(); } }
+
+  // the front page plays itself, not very well
+  function demo(dt) {
+    const s = game.s, land = v.W > v.H, room = s.pile.length < (land ? 6 : 4) && (s.ty - v.cam) * v.s > (land ? 0 : titleBottom + 110 * v.s), g = game.ready(); game.step(dt);
+    if (g && room && !s.over) { if (g.aim == null) g.aim = (R() + R() - 1) * 14; if (game.guestX(g) >= s.tx + g.aim) game.drop(); }
+    if (s.over && (demoT += dt) > 3) { demoT = 0; const f = fx.floaters.slice(); fresh(); fx.floaters.push(...f); }
+  }
+  let titleBottom = 0;
+
+  /* ---------- the loop ---------- */
+  function advance(dt) {
+    fx.t += dt; fx.dim = calm.matches;
+    if (mode === 'menu') demo(dt); else if (mode !== 'show') game.step(dt);
+    const s = game.s; if (mode === 'ending' && (overT += dt) > (s.finished ? 3 : 1.75)) finish();
+    fx.hint = s.came < 9 || mode === 'menu';
+    for (const g of s.rope) if (g.x > -260 && !fx.seen.has(g.k)) fx.seen.set(g.k, g.id);
+    // camera: up with the pile, and back down to see how Capy is taking it
+    const done = mode === 'ending' || mode === 'end', aim = done && (!s.finished || overT > 1.1) ? v.base : scene.aim(s.top); v.cam += (aim - v.cam) * (1 - Math.exp(-(done ? 3.4 : 14) * dt)); if (mode === 'show') v.cam = fx.lock;
+    fx.pan += ((mode === 'end' && v.W > v.H ? -v.VW * .23 : 0) - fx.pan) * (1 - Math.exp(-5 * dt));
+    const hidden = v.cam + v.VH < -26; fx.cam = Math.max(0, Math.min(1, fx.cam + (hidden && mode === 'play' ? 3 : -4) * dt)); if (fx.pass && (fx.pass.t += dt) > 3.2) fx.pass = null;
+    // Capy: blinks, sometimes an ear. That is all
+    face.next -= dt; if (face.next < 0) { face.shut = .16; face.next = 2.4 + R() * 3.4; } face.up = Math.max(0, face.up - dt); face.shut = Math.max(0, face.shut - dt); face.flick = Math.max(0, face.flick - dt);
+    fx.face.eye = face.shut > 0 ? 'shut' : face.up > 0 ? 'up' : 'calm'; fx.face.ear = face.flick > 0 ? Math.sin(face.flick * 42) * .3 : 0;
+    fx.rope = mode === 'menu' && v.H > v.W ? Math.max(0, Math.min(1, ((game.ropeY() - v.cam) * v.s - titleBottom + 24) / 24)) : 1; // the title goes in front
+    fx.shake *= Math.exp(-9 * dt);
+    for (const d of fx.drops) { d.vy += 620 * dt; d.x += d.vx * dt; d.y += d.vy * dt; if (d.life) d.life -= dt; } fx.drops = fx.drops.filter(d => d.y < d.floor && !(d.life <= 0) && d.y < v.cam + v.VH + 40);
+    for (const q of fx.rings) q.t += dt; fx.rings = fx.rings.filter(q => q.t < q.life); for (const p of fx.pops) p.t += dt; fx.pops = fx.pops.filter(p => p.t < p.life); for (const f of fx.floaters) f.t += dt;
+    if (mode === 'play') { const t = s.pile.length ? 'Pile ' + s.pile.length : ''; if ($('tall').textContent !== t) $('tall').textContent = t; }
+  }
+  const paint = () => scene.render(game, Object.assign({}, fx, { rings: fx.rings.filter(q => q.t >= 0) }));
+  function frame(now) { requestAnimationFrame(frame); const dt = Math.min(.1, (now - last) / 1000 || 0); last = now; if (manual || document.hidden) return; if (!paused) advance(dt); paint(); pace(dt); }
+  // if frames keep coming late, draw fewer pixels
+  let slow = 0, cap = 9; function pace(dt) { if (!dt || dt >= .1) return; slow = Math.max(0, slow + (dt > .0225 ? 1 : -.6)); if (slow > 24 && v.dpr > 1) { slow = 0; cap = Math.max(1, v.dpr - .34); scene.sharpness(cap); } }
+
+  function resize() { const w = innerWidth, h = innerHeight; if (!w || !h) return; const b = v.base; scene.resize(w, h, Math.min(cap, devicePixelRatio || 1)); $('hud').classList.toggle('low', v.s * (Math.max(354, v.VH * .53) - CapySim.RIG) < 104); document.documentElement.style.setProperty('--peek', Math.min(238 * v.s, h - 400) + 'px'); titleBottom = $('menu').querySelector('h1').getBoundingClientRect().bottom || titleBottom; v.cam = game ? scene.aim(game.s.top) : v.base; if (mode === 'end') v.cam = v.base; if (game) paint(); }
+  let rz = 0; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(resize, 90); });
+
+  /* ---------- hands ---------- */
+  stage.addEventListener('pointerdown', e => { if (!e.isPrimary || e.button) return; e.preventDefault(); document.body.classList.remove('keys'); tap(); });
+  for (const ev of ['touchstart', 'touchmove', 'contextmenu', 'dblclick']) stage.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  document.addEventListener('gesturestart', e => { if (mode === 'play') e.preventDefault(); });
+  addEventListener('wheel', e => { if (e.ctrlKey && mode === 'play') e.preventDefault(); }, { passive: false });
+  addEventListener('keydown', e => {
+    document.body.classList.add('keys'); const space = e.code === 'Space' || e.key === ' ' || e.key === 'Enter', ui = e.target.closest && e.target.closest('button,a,input'); if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((e.key === 'Escape' || e.key === 'p' || e.key === 'P') && mode === 'play' && !e.repeat) return pause(!paused);
+    if (!space) return; if (mode === 'end') { if ((e.repeat || performance.now() - endAt < 350) && e.target === $('again')) e.preventDefault(); else if (!ui && !e.repeat) { e.preventDefault(); start(); } return; }
+    if (ui) return; e.preventDefault(); if (!e.repeat) tap();
+  });
+  addEventListener('keyup', e => { if (e.key === ' ' && mode === 'end' && performance.now() - endAt < 350) e.preventDefault(); });
+  $('play').addEventListener('click', () => start()); $('again').addEventListener('click', () => start()); $('hold').addEventListener('click', () => pause(true)); $('pause').addEventListener('pointerdown', e => { e.preventDefault(); pause(false); });
+  const mark = () => { const b = $('sound'); b.setAttribute('aria-pressed', !muted); b.setAttribute('aria-label', muted ? 'Sound is off' : 'Sound is on'); b.querySelector('.on').style.display = muted ? 'none' : ''; b.querySelector('.off').style.display = muted ? '' : 'none'; };
+  $('sound').addEventListener('click', e => { muted = !muted; store.set('capy-mute', muted ? '1' : '0'); mark(); if (muted) snd.sleep(); else { snd.wake(); setTimeout(() => snd.tonk(), 60); } if (e.detail && mode === 'play') stage.focus({ preventScroll: true }); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') pause(true); snd.sleep(); } else if (!paused && !muted && snd.ctx) snd.wake(); });
+
+  /* ---------- test hooks ---------- */
+  window.capyGame = {
+    get state() { const s = game.s; return { mode, paused, over: s.over, finished: s.finished, score: s.score, lives: s.lives, pile: s.pile.length, tallest: s.tallest, time: s.t, guests: s.came, danger: s.danger, best, muted, audio: snd.ctx ? snd.ctx.state : 'none' }; },
+    get sim() { return game; }, view: v, fx,
+    set manual(x) { manual = x; }, get manual() { return manual; },
+    step(dt, draw = true) { advance(dt); if (draw) paint(); }, drop: () => game.drop(), start,
+    // a posed pile of n animals with no buttons or text on top, for pictures
+    showcase(n = 7, o = {}) {
+      mode = 'show'; fresh(o.seed == null ? 5 : o.seed); document.body.classList.add('photo'); $('end').hidden = $('pause').hidden = true; const s = game.s, order = o.order || ['bear', 'turtle', 'sloth', 'duck', 'monkey', 'hedgehog', 'frog', 'turtle', 'monkey', 'duck', 'sloth', 'frog'], wob = [2, -9, 8, -6, 7, -8, 5, -4, 7, -7, 5, 0];
+      for (let i = 0; i < n; i++) { const k = order[i % order.length], sp = CapySim.SPECIES[k]; s.pile.push({ id: 100 + i, k, sp, dir: i % 3 === 1 ? -1 : 1, dx: wob[i % 12], lean: ((i * 7) % 5 - 2) * .018, lv: 0, sq: 0, sqv: 0, age: 3, slump: 0, walked: 0, paid: true, hop: 1, r: 0, satOn: i < n - 1, x: 0, y: 0, a: 0, cx: 0 }); }
+      s.came = o.came || 26; for (let i = 0; i < 40; i++) game.step(1 / 120); s.top = s.ty; fx.lock = scene.aim(s.top); if (o.cam != null) fx.lock = o.cam; for (const [k, x, y] of o.bathers || [['frog', -150, 70], ['duck', 170, 96]]) fx.floaters.push({ id: 7 + x, k, sp: CapySim.SPECIES[k], dir: x < 0 ? 1 : -1, x, y, t: 5 }); fx.seen = new Map(Object.keys(CapySim.SPECIES).map(k => [k, -1])); fx.hint = false; v.cam = fx.lock; paint();
+    }
+  };
+
+  mark(); yuzus(); resize(); fresh(); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px Potta', 'Aa1'), document.fonts.load('14px Kiwi')]).then(resize, () => {});
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
