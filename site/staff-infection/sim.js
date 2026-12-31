@@ -61,6 +61,9 @@ function create(opt) {
   let uid = 0; const ev = (k, d) => s.ev.push(Object.assign({ k }, d));
   const spec = () => ROOMS[s.room];
 
+  /* starting part way in: the gear you would have after hitting every target on the way */
+  function stock(i) { for (let d = 0; d < i; d++) for (const [k, n] of LOCKS[d]) { if (k === 'apple') continue; if (PERK[k]) s.perks[k] = 1; else if (d === i - 1) give(k, n); } }
+
   function enter(i) {
     s.mode = 'room'; s.room = i; const r = spec(); s.t = 0; s.foes = []; s.shots = []; s.bad = []; s.pud = []; s.drops = []; s.solid = r.solid.map(q => ({ k: q[0], x: q[1], v: q[2], w: q[3], d: q[4] }));
     s.left = r.total; s.spawnT = 1.2; s.dropT = 2.5; s.clear = 0; s.chain = 0; s.chainT = 0; s.took = 0; s.hits = 0; s.bossN = 0; s.bossT = 1.4; s.boss = null; s.decoy = 0; s.called = 0;
@@ -265,6 +268,7 @@ function create(opt) {
     flow(STEP); if (s.mode !== 'room') return; player(STEP); for (const f of s.foes) think(f, STEP); s.foes = s.foes.filter(f => !f.gone); shots(STEP); hazards(STEP);
   }
   function step(dt) { s.acc += Math.min(.1, dt); while (s.acc >= STEP) { s.acc -= STEP; tick(); } const e = s.ev; s.ev = []; return e; }
+  if (opt.geared) stock(s.room);
   enter(s.room);
   return { s, P, step, tick, move, aim, pull, let_go, choose, shoot, retry, next, enter, give, nearest, live };
 }
